@@ -80,7 +80,9 @@ Both editions use the same INI format. The following instructions focus on the W
 
 ## 💡 Motivation
 
-Game Launcher provides a reusable way to prepare and start a game without manually opening its directories, restoring missing save files, starting auxiliary programs or searching for game-specific resources each time.
+This project originated from my personal need to simplify the process of launching PC games. I often found myself performing the same repetitive tasks before playing: managing saved games, launching trainers, loading controller profiles and locating game-specific files.
+
+Rather than repeating these steps manually, I decided to develop a customizable launcher that could be individually configured for each game.
 
 ## 🖼️ Screenshots
 
