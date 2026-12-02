@@ -38,3 +38,14 @@ Do not create all these files in an established repo merely because they exist i
 - For new .NET projects, prefer VB.NET when no language is specified, and choose a target supported by the requirements. Use .NET Framework 4.8 when required by compatibility; use a modern target when requested or justified. Do not change existing targets by default. Keep `Option Strict On`, `Option Explicit On`, `Option Infer Off` for new VB code.
 - Set up a minimal coherent solution and appropriate tests only when the task calls for them. Do not invent a project just to satisfy a review of incomplete material.
 - Check links, project references, CI paths, README badges, release artifacts and placeholders. Preserve existing ownership, funding, legal text and license unless expressly authorized to change them. A public release, GitHub repository creation, external service configuration or publishing requires authorization; local preparation does not imply it.
+
+## Game Launcher repository context
+
+- Repository: `ElektroStudios/Game-Launcher`; product: `Game Launcher`; executable: `GameLauncher.exe`.
+- Recommended implementation: `Source/WPF (new)/GameLauncher.sln` (SDK-style WPF, VB.NET, net48).
+- Legacy implementation: `Source/Windows Forms (old)/GameLauncher.sln` (classic Windows Forms, VB.NET, .NET Framework 4.8).
+- Each solution has its own `GameLauncher.Tests/GameLauncher.Tests.vbproj` (xUnit v3, net48). Never mix outputs or project references between editions.
+- Use Windows MSBuild to restore/build both solutions and run both test projects on Windows; use the commands in the root README. WPF output: `GameLauncher/bin/Release/net48/`; legacy output: `GameLauncher/bin/AnyCPU/Release/`, relative to each edition.
+- Preserve the shared `GameLauncher.ini` schema, process-working-directory path resolution and copy-missing-only restoration behavior. WPF session switches must not persist to the INI. Preserve WPF process ownership and cancellation semantics.
+- Current source version is 3.0.0.0 in both AssemblyInfo files and the WPF manifest. Do not invent historical releases or bump it for documentation-only changes.
+- AppVeyor builds/tests both editions and packages them separately; SonarQube Cloud analyzes WPF only to avoid duplicate analysis of the legacy implementation. Keep the two skill directories' stable `project-name` identifier.

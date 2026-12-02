@@ -4,6 +4,8 @@ Please include a summary of the changes and the related issue. Also include rele
 
 Fixes # (issue)
 
+Affected edition: WPF / Windows Forms / Both / Repository documentation or CI
+
 ## Type of change
 
 Please delete options that are not relevant.
@@ -15,7 +17,7 @@ Please delete options that are not relevant.
 
 # How Has This Been Tested?
 
-Please describe the tests that you ran to verify your changes. Provide instructions so we can reproduce. 
+Please describe the tests that you ran to verify your changes. Provide instructions so we can reproduce. Specify which solution and xUnit v3 suite were built and tested. 
 
 # Checklist:
 

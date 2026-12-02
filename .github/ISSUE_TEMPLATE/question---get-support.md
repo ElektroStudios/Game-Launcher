@@ -13,7 +13,7 @@ Please provide a clear and concise question.
 
 **Background**
 
-Briefly explain the context or background related to your question.
+Briefly explain the context or background related to your question, including the Game Launcher edition (WPF or Windows Forms) and version. If relevant, include INI settings with personal paths redacted.
 
 **Attempts**
 

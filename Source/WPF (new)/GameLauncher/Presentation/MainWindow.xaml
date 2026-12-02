@@ -1,0 +1,92 @@
+<Window x:Class="Presentation.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Game Launcher" Width="744" SizeToContent="Height" WindowStartupLocation="CenterScreen"
+        WindowStyle="SingleBorderWindow" ResizeMode="CanMinimize" FontFamily="Segoe UI" FontSize="14" Cursor="Arrow"
+        Background="{DynamicResource MainBackground}" Foreground="{DynamicResource PrimaryText}"
+        UseLayoutRounding="True" SnapsToDevicePixels="True">
+  <Window.Resources><ResourceDictionary><ResourceDictionary.MergedDictionaries><ResourceDictionary Source="Styles.xaml"/></ResourceDictionary.MergedDictionaries></ResourceDictionary></Window.Resources>
+  <Grid x:Name="ContentGrid" Height="404" Margin="20,20,20,16">
+        <Grid.ColumnDefinitions><ColumnDefinition x:Name="CoverColumn" Width="240"/><ColumnDefinition x:Name="CoverGap" Width="20"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+        <Grid x:Name="CoverPanel"><Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+          <Button x:Name="CoverButton" Padding="0" BorderThickness="0" Background="Transparent" ToolTip="Enlarge game cover" Click="Cover_Click" AutomationProperties.Name="Enlarge game cover">
+            <Button.Template><ControlTemplate TargetType="Button"><Border CornerRadius="9" Background="{DynamicResource Panel}"><ContentPresenter/></Border><ControlTemplate.Triggers><Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.6"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Button.Template>
+            <Grid><Image x:Name="CoverImage" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+              <Border x:Name="MissingCover" Background="{DynamicResource Panel}" CornerRadius="9" Visibility="Collapsed"><StackPanel VerticalAlignment="Center"><TextBlock Text="&#xE7FC;" Style="{StaticResource Glyph}" FontSize="40"/><TextBlock Text="No cover available" HorizontalAlignment="Center" Margin="0,16,0,0" Style="{StaticResource SecondaryTextStyle}"/></StackPanel></Border>
+            </Grid>
+          </Button>
+          <Grid x:Name="CoverLinks" Grid.Row="1" Margin="0,8,0,0">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <Button x:Name="SteamButton" Content="Steam ↗" Style="{StaticResource LinkButton}" Click="Link_Click"/>
+            <Button x:Name="GameFaqsButton" Grid.Column="2" Content="GameFAQs ↗" Style="{StaticResource LinkButton}" Click="Link_Click"/>
+            <Button x:Name="WikiButton" Grid.Column="4" Content="PCGamingWiki ↗" Style="{StaticResource LinkButton}" Click="Link_Click"/>
+          </Grid>
+        </Grid>
+        <Grid Grid.Column="2"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+          <StackPanel>
+            <TextBlock x:Name="GameTitle" FontSize="30" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" ToolTipService.ShowDuration="60000">
+              <TextBlock.ToolTip><ToolTip><TextBlock Text="{Binding PlacementTarget.Text, RelativeSource={RelativeSource AncestorType=ToolTip}}" TextWrapping="Wrap"/></ToolTip></TextBlock.ToolTip>
+            </TextBlock>
+            <TextBlock x:Name="GameVersion" Margin="0,5,0,0" TextTrimming="CharacterEllipsis" Style="{StaticResource SecondaryTextStyle}" TextWrapping="NoWrap" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+            <StackPanel Orientation="Horizontal" Margin="0,12,0,0"><Ellipse x:Name="StateDot" Width="6" Height="6" Fill="{DynamicResource SecondaryText}" Margin="0,0,8,0"/><TextBlock x:Name="GameState" Text="Ready to play" Style="{StaticResource SecondaryTextStyle}" AutomationProperties.LiveSetting="Polite"/></StackPanel>
+          </StackPanel>
+          <StackPanel Grid.Row="1" Margin="0,18,0,0">
+            <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="10"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <Button x:Name="LaunchButton" Style="{StaticResource PrimaryButton}" Click="Launch_Click" AutomationProperties.Name="Launch game with selected restoration and tool options"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE768;" FontFamily="Segoe MDL2 Assets" Margin="0,0,10,0" VerticalAlignment="Center"/><TextBlock x:Name="LaunchLabel" Text="Launch game"/></StackPanel></Button>
+              <Button Grid.Column="2" x:Name="GameFolderButton" Click="GameFolder_Click" Padding="7,7" FontSize="11" AutomationProperties.Name="Locate the game executable in Explorer"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8B7;" FontFamily="Segoe MDL2 Assets" FontSize="13" VerticalAlignment="Center" Margin="0,0,5,0"/><TextBlock Text="Locate game" VerticalAlignment="Center"/></StackPanel></Button>
+            </Grid>
+            <TextBlock x:Name="LaunchHint" Text="Launches the game." Height="36" Style="{StaticResource SecondaryTextStyle}" Margin="0,9,0,12"/>
+          </StackPanel>
+          <TabControl Grid.Row="2" x:Name="ResourceTabs">
+            <TabItem Header="Storage">
+              <StackPanel Cursor="Arrow">
+                <Border x:Name="SaveRow" Style="{StaticResource ResourceRow}"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                  <Border Style="{StaticResource IconTile}"><TextBlock Text="&#xE74E;" Style="{StaticResource Glyph}"/></Border>
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,8,0"><TextBlock Text="Savegames"/><TextBlock x:Name="SaveStatus" Text="Not configured" Style="{StaticResource SecondaryTextStyle}" FontSize="11"/></StackPanel>
+                  <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center"><Button x:Name="SaveOpenButton" Click="SaveOpen_Click" Padding="7,7" FontSize="11" AutomationProperties.Name="Browse the savegames directory"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8B7;" FontFamily="Segoe MDL2 Assets" FontSize="13" VerticalAlignment="Center" Margin="0,0,5,0"/><TextBlock Text="Browse" VerticalAlignment="Center"/></StackPanel></Button><Button x:Name="SaveBackupButton" Margin="6,0,0,0" Click="SaveBackup_Click" Padding="7,7" FontSize="11" AutomationProperties.Name="Browse the savegame backup directory"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8B7;" FontFamily="Segoe MDL2 Assets" FontSize="13" VerticalAlignment="Center" Margin="0,0,5,0"/><TextBlock Text="Browse backup" VerticalAlignment="Center"/></StackPanel></Button></StackPanel>
+                  <ToggleButton Grid.Column="3" x:Name="SaveRestoreToggle" VerticalAlignment="Center" Margin="12,0,0,0" Style="{StaticResource ToolSwitch}"
+                      Checked="RestoreSelection_Changed" Unchecked="RestoreSelection_Changed" AutomationProperties.Name="Restore savegames from backup"/>
+                </Grid></Border>
+                <Border x:Name="ConfigRow" Style="{StaticResource ResourceRow}"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                  <Border Style="{StaticResource IconTile}"><TextBlock Text="&#xE713;" Style="{StaticResource Glyph}"/></Border>
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,8,0"><TextBlock Text="Configuration"/><TextBlock x:Name="ConfigStatus" Text="Not configured" Style="{StaticResource SecondaryTextStyle}" FontSize="11"/></StackPanel>
+                  <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center"><Button x:Name="ConfigOpenButton" Click="ConfigOpen_Click" Padding="7,7" FontSize="11" AutomationProperties.Name="Browse the configuration directory"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8B7;" FontFamily="Segoe MDL2 Assets" FontSize="13" VerticalAlignment="Center" Margin="0,0,5,0"/><TextBlock Text="Browse" VerticalAlignment="Center"/></StackPanel></Button><Button x:Name="ConfigBackupButton" Margin="6,0,0,0" Click="ConfigBackup_Click" Padding="7,7" FontSize="11" AutomationProperties.Name="Browse the configuration backup directory"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8B7;" FontFamily="Segoe MDL2 Assets" FontSize="13" VerticalAlignment="Center" Margin="0,0,5,0"/><TextBlock Text="Browse backup" VerticalAlignment="Center"/></StackPanel></Button></StackPanel>
+                  <ToggleButton Grid.Column="3" x:Name="ConfigRestoreToggle" VerticalAlignment="Center" Margin="12,0,0,0" Style="{StaticResource ToolSwitch}"
+                      Checked="RestoreSelection_Changed" Unchecked="RestoreSelection_Changed" AutomationProperties.Name="Restore configuration files from backup"/>
+                </Grid></Border>
+              </StackPanel>
+            </TabItem>
+            <TabItem Header="Tools"><StackPanel Cursor="Arrow">
+              <Border x:Name="TrainerRow" Style="{StaticResource ResourceRow}"><Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <Border Style="{StaticResource IconTile}"><TextBlock Text="&#xE90F;" Style="{StaticResource Glyph}"/></Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,10,0"><TextBlock Text="Cheats"/><TextBlock x:Name="TrainerStatus" Style="{StaticResource SecondaryTextStyle}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" FontSize="11"/></StackPanel>
+                <ToggleButton Grid.Column="3" x:Name="TrainerToggle" VerticalAlignment="Center" Margin="12,0,0,0" Style="{StaticResource ToolSwitch}" Checked="ToolSelection_Changed" Unchecked="ToolSelection_Changed" AutomationProperties.Name="Enable Cheats"/>
+                <StackPanel x:Name="TrainerActions" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                  <Button x:Name="TrainerRunButton" Click="TrainerRun_Click" Padding="7,7" FontSize="11" AutomationProperties.Name="Start Cheats now"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE768;" FontFamily="Segoe MDL2 Assets" FontSize="13" VerticalAlignment="Center" Margin="0,0,5,0"/><TextBlock Text="Start" VerticalAlignment="Center"/></StackPanel></Button>
+                  <Button x:Name="TrainerFolderButton" Margin="6,0,0,0" Click="TrainerFolder_Click" Padding="7,7" FontSize="11" AutomationProperties.Name="Locate the Cheats executable in Explorer"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8B7;" FontFamily="Segoe MDL2 Assets" FontSize="13" VerticalAlignment="Center" Margin="0,0,5,0"/><TextBlock Text="Locate" VerticalAlignment="Center"/></StackPanel></Button>
+                </StackPanel>
+              </Grid></Border>
+              <Border x:Name="XpadderRow" Style="{StaticResource ResourceRow}"><Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <Border Style="{StaticResource IconTile}"><TextBlock Text="&#xE7FC;" Style="{StaticResource Glyph}"/></Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,10,0"><TextBlock Text="Xpadder"/><TextBlock x:Name="XpadderStatus" Style="{StaticResource SecondaryTextStyle}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" FontSize="11"/></StackPanel>
+                <ToggleButton Grid.Column="3" x:Name="XpadderToggle" VerticalAlignment="Center" Margin="12,0,0,0" Style="{StaticResource ToolSwitch}" Checked="ToolSelection_Changed" Unchecked="ToolSelection_Changed" AutomationProperties.Name="Enable Xpadder"/>
+                <StackPanel x:Name="XpadderActions" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                  <Button x:Name="XpadderRunButton" Click="XpadderRun_Click" Padding="7,7" FontSize="11" AutomationProperties.Name="Start Xpadder now"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE768;" FontFamily="Segoe MDL2 Assets" FontSize="13" VerticalAlignment="Center" Margin="0,0,5,0"/><TextBlock Text="Start" VerticalAlignment="Center"/></StackPanel></Button>
+                  <Button x:Name="XpadderFolderButton" Margin="6,0,0,0" Click="XpadderFolder_Click" Padding="7,7" FontSize="11" AutomationProperties.Name="Locate the Xpadder executable in Explorer"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8B7;" FontFamily="Segoe MDL2 Assets" FontSize="13" VerticalAlignment="Center" Margin="0,0,5,0"/><TextBlock Text="Locate" VerticalAlignment="Center"/></StackPanel></Button>
+                  <Button x:Name="ProfileButton" Margin="6,0,0,0" Click="Profile_Click" Padding="7,7" FontSize="11" AutomationProperties.Name="Locate the Xpadder profile in Explorer"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8A5;" FontFamily="Segoe MDL2 Assets" FontSize="13" VerticalAlignment="Center" Margin="0,0,5,0"/><TextBlock Text="Locate profile" VerticalAlignment="Center"/></StackPanel></Button>
+                </StackPanel>
+              </Grid></Border>
+            </StackPanel></TabItem>
+            <TabItem Header="Notes"><TextBox x:Name="NotesText" IsReadOnly="True" IsReadOnlyCaretVisible="True" Cursor="IBeam" CaretBrush="{DynamicResource PrimaryText}" SelectionBrush="{DynamicResource Accent}" SelectionOpacity="0.45" TextWrapping="Wrap" AcceptsReturn="True"
+                Background="Transparent" Foreground="{DynamicResource SecondaryText}" BorderThickness="0" Padding="0,10"
+                VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" FocusVisualStyle="{x:Null}">
+              <TextBox.Template><ControlTemplate TargetType="TextBox">
+                <Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+                  <ScrollViewer x:Name="PART_ContentHost" Style="{StaticResource NotesScrollViewer}" Focusable="False"/>
+                </Border>
+              </ControlTemplate></TextBox.Template>
+            </TextBox></TabItem>
+          </TabControl>
+        </Grid>
+      </Grid>
+</Window>

@@ -2,7 +2,7 @@
 
 ## Reporting a Vulnerability
 
-To report vulnerabilities, please go to the Issues section and open a new ticket to get support.
+To report vulnerabilities, please use GitHub’s private vulnerability reporting for [Game Launcher](https://github.com/ElektroStudios/Game-Launcher/security) if enabled. If unavailable, open an issue requesting a private reporting channel without publishing exploit details, private paths or sensitive INI contents. Identify the affected edition and version.
 
 You can expect an update on your report within few days to weeks, although this may vary depending on the severity and complexity of the reported vulnerability.
 

@@ -28,7 +28,9 @@ If applicable, add screenshots to help explain your problem.
 
 **Environment (please complete the following information If applicable):**
  - OS: [e.g. Microsoft Windows 10 22H2 x64]
- - Program Version: [e.g. v1.0 x64]
+ - Game Launcher version: [e.g. 3.0]
+ - Edition: [WPF / Windows Forms]
+ - Relevant INI sections (redact personal paths and private information):
 
 **Additional context**
 Add any other context about the problem here.

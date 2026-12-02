@@ -54,3 +54,14 @@ or claim compliance with an unread skill.
 - Always report actual verification results and distinguish
   static analysis, compilation and executed tests.
 - Never claim that unexecuted tests have passed.
+
+## Game Launcher repository context
+
+- Repository: `ElektroStudios/Game-Launcher`; product: `Game Launcher`; executable: `GameLauncher.exe`.
+- Recommended implementation: `Source/WPF (new)/GameLauncher.sln` (SDK-style WPF, VB.NET, net48).
+- Legacy implementation: `Source/Windows Forms (old)/GameLauncher.sln` (classic Windows Forms, VB.NET, .NET Framework 4.8).
+- Each solution has its own `GameLauncher.Tests/GameLauncher.Tests.vbproj` (xUnit v3, net48). Never mix outputs or project references between editions.
+- Use Windows MSBuild to restore/build both solutions and run both test projects on Windows; use the commands in the root README. WPF output: `GameLauncher/bin/Release/net48/`; legacy output: `GameLauncher/bin/AnyCPU/Release/`, relative to each edition.
+- Preserve the shared `GameLauncher.ini` schema, process-working-directory path resolution and copy-missing-only restoration behavior. WPF session switches must not persist to the INI. Preserve WPF process ownership and cancellation semantics.
+- Current source version is 3.0.0.0 in both AssemblyInfo files and the WPF manifest. Do not invent historical releases or bump it for documentation-only changes.
+- AppVeyor builds/tests both editions and packages them separately; SonarQube Cloud analyzes WPF only to avoid duplicate analysis of the legacy implementation. Keep the two skill directories' stable `project-name` identifier.
