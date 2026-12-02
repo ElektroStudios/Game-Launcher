@@ -1,4 +1,4 @@
-﻿name: Build, Test and SonarQube
+name: Build, Test and SonarQube
 
 env:
   SONAR_PROJECT_KEY: ElektroStudios_Game-Launcher
@@ -89,11 +89,11 @@ jobs:
       - name: Run WPF tests
         shell: powershell
         run: |
-          dotnet test "Source\WPF (new)\GameLauncher.Tests\GameLauncher.Tests.vbproj" -c Release --no-build --no-restore
+          & ".\Source\WPF (new)\GameLauncher.Tests\bin\Release\net48\GameLauncher.Tests.exe"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Run Windows Forms tests
         shell: powershell
         run: |
-          dotnet test "Source\Windows Forms (old)\GameLauncher.Tests\GameLauncher.Tests.vbproj" -c Release --no-build --no-restore
+          & ".\Source\Windows Forms (old)\GameLauncher.Tests\bin\Release\net48\GameLauncher.Tests.exe"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

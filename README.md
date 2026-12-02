@@ -88,8 +88,6 @@ Game Launcher provides a reusable way to prepare and start a game without manual
   <img src="Images/Screenshot_01.gif" alt="WPF edition" title="WPF edition" width="98%" />
 </div>
 
-Screenshots will be added here.
-
 ## 🤖 Features
 
 - **Per-game configuration:** define the executable, display title, version, portrait and notes in a single INI file.
@@ -126,7 +124,7 @@ No web runtime, game store account or external database is required by the launc
 
 ## 🚀 Getting Started
 
-1. Check the **[Releases page](https://github.com/ElektroStudios/Game-Launcher/releases)** for a published binary. If none is available, check [AppVeyor](https://ci.appveyor.com/project/ElektroStudios/game-launcher) for a successful build artifact, or build from source as described below.
+1. Check the **[Releases page](https://github.com/ElektroStudios/Game-Launcher/releases)** for a published binary.
 2. Extract the WPF build into a folder dedicated to your game. Keep `GameLauncher.exe`, `GameLauncher.exe.config` and `GameLauncher.ini` together. The included `Cover.jpg` is a sample image; replace it if desired.
 3. Edit `GameLauncher.ini` and set at least `Title` and `GameExec` to your game's actual name and executable. Configure the optional paths and URLs as needed.
 4. Run `GameLauncher.exe` with the launcher folder as its working directory. When using a Windows shortcut, set its **Start in** field to that folder.

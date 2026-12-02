@@ -1,4 +1,4 @@
-﻿version: CI Build {build}
+version: CI Build {build}
 
 image: Visual Studio 2026
 configuration: Release
@@ -8,8 +8,21 @@ build_script:
   - msbuild "Source\Windows Forms (old)\GameLauncher.sln" /restore /m /t:Rebuild /p:Configuration=Release
 
 test_script:
-  - dotnet test "Source\WPF (new)\GameLauncher.Tests\GameLauncher.Tests.vbproj" -c Release --no-build --no-restore
-  - dotnet test "Source\Windows Forms (old)\GameLauncher.Tests\GameLauncher.Tests.vbproj" -c Release --no-build --no-restore
+  - ps: |
+      $ErrorActionPreference = 'Stop'
+      $testExecutables = @(
+          'Source\WPF (new)\GameLauncher.Tests\bin\Release\net48\GameLauncher.Tests.exe',
+          'Source\Windows Forms (old)\GameLauncher.Tests\bin\Release\net48\GameLauncher.Tests.exe'
+      )
+      foreach ($testExecutable in $testExecutables) {
+          $testPath = Join-Path $env:APPVEYOR_BUILD_FOLDER $testExecutable
+          if (-not (Test-Path -LiteralPath $testPath -PathType Leaf)) {
+              throw "Missing test executable: $testPath"
+          }
+          Write-Host "Running tests: $testPath" -ForegroundColor Cyan
+          & $testPath
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      }
 
 after_test:
   - ps: |

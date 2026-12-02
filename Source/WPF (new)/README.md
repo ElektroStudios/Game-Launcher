@@ -1,4 +1,3 @@
-# https://chatgpt.com/c/6af6c025-27e8-83eb-a0b2-837989fca46c
 
 # Game Launcher — WPF redesign
 
@@ -16,7 +15,7 @@ Open `GameLauncher.sln` in Visual Studio with the .NET desktop development workl
 
 ```powershell
 dotnet build GameLauncher.sln -c Release
-dotnet test GameLauncher.Tests/GameLauncher.Tests.vbproj -c Release
+& ".\GameLauncher.Tests\bin\Release\net48\GameLauncher.Tests.exe"
 ```
 
 The Windows executable is produced in `GameLauncher/bin/Release/net48`. Run the full tests on Windows; the WPF tests use an STA thread and load the actual compiled window. The `User Controls/DevFloatingPicture.vb` compatibility helper and its existing tests remain included; the cover click uses this original control, including full-screen image display and Escape/left-click dismissal.
