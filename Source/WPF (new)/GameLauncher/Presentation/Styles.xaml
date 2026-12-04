@@ -1,5 +1,12 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <!-- Runtime theme brushes are owned by each Window and updated without recreating controls. -->
+  <!-- Popup content can be hosted outside the window's visual tree. -->
+  <Style x:Key="PopupRendering" TargetType="FrameworkElement">
+    <Setter Property="TextOptions.TextFormattingMode" Value="Display"/>
+    <Setter Property="TextOptions.TextRenderingMode" Value="ClearType"/>
+    <Setter Property="UseLayoutRounding" Value="True"/>
+    <Setter Property="SnapsToDevicePixels" Value="True"/>
+  </Style>
   <Style TargetType="Button">
     <Setter Property="Foreground" Value="{DynamicResource PrimaryText}"/><Setter Property="Background" Value="{DynamicResource Panel}"/>
     <Setter Property="BorderBrush" Value="{DynamicResource Line}"/><Setter Property="BorderThickness" Value="1"/>
@@ -28,7 +35,26 @@
       </ControlTemplate.Triggers>
     </ControlTemplate></Setter.Value></Setter>
   </Style>
-  <Style x:Key="LinkButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="{DynamicResource SecondaryText}"/><Setter Property="BorderThickness" Value="0"/><Setter Property="Padding" Value="3,6"/><Setter Property="FontSize" Value="11"/></Style>
+  <Style x:Key="LinkButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="Foreground" Value="{DynamicResource SecondaryText}"/>
+    <Setter Property="BorderThickness" Value="0"/>
+    <Setter Property="Padding" Value="3,6"/>
+    <Setter Property="FontSize" Value="11"/>
+    <Setter Property="ContentTemplate">
+      <Setter.Value>
+        <DataTemplate>
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Text="{Binding}" VerticalAlignment="Center"/>
+            <Path Width="10" Height="10" Margin="4,0,0,0" VerticalAlignment="Center"
+                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                  StrokeThickness="1" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                  Data="M 4,1.5 H 0.5 V 9.5 H 8.5 V 6 M 4,6 L 9.5,0.5 M 5.5,0.5 H 9.5 V 4.5"/>
+          </StackPanel>
+        </DataTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
   <Style x:Key="ToolSwitch" TargetType="ToggleButton">
     <Setter Property="FocusVisualStyle" Value="{x:Null}"/><Setter Property="Cursor" Value="Hand"/>
     <Setter Property="Foreground" Value="{DynamicResource SecondaryText}"/>
@@ -71,7 +97,7 @@
   </Style>
   <Style x:Key="IconTile" TargetType="Border"><Setter Property="Background" Value="{DynamicResource Panel}"/><Setter Property="CornerRadius" Value="9"/><Setter Property="Width" Value="36"/><Setter Property="Height" Value="36"/><Setter Property="Margin" Value="0,0,12,0"/></Style>
   <Style x:Key="Glyph" TargetType="TextBlock"><Setter Property="FontFamily" Value="Segoe MDL2 Assets"/><Setter Property="FontSize" Value="18"/><Setter Property="Foreground" Value="{DynamicResource SecondaryText}"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="HorizontalAlignment" Value="Center"/></Style>
-  <Style TargetType="ToolTip"><Setter Property="Background" Value="{DynamicResource Panel}"/><Setter Property="Foreground" Value="{DynamicResource PrimaryText}"/><Setter Property="BorderBrush" Value="{DynamicResource Line}"/><Setter Property="Padding" Value="10"/><Setter Property="MaxWidth" Value="560"/></Style>
+  <Style TargetType="ToolTip" BasedOn="{StaticResource PopupRendering}"><Setter Property="Background" Value="{DynamicResource Panel}"/><Setter Property="Foreground" Value="{DynamicResource PrimaryText}"/><Setter Property="BorderBrush" Value="{DynamicResource Line}"/><Setter Property="Padding" Value="10"/><Setter Property="MaxWidth" Value="560"/></Style>
   <Style x:Key="NotesScrollThumb" TargetType="Thumb">
     <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Thumb">
       <Border Background="{DynamicResource SecondaryText}" CornerRadius="3" Margin="2,0" Opacity="0.55"/>

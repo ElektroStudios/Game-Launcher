@@ -88,7 +88,7 @@ Namespace Presentation
         ''' <summary>Sets a footer link and its availability.</summary>
         ''' <param name="button">The link button.</param>
         ''' <param name="url">The configured web address.</param>
-        Private Shared Sub ConfigureLink(button As Button, url As String)
+        Private Sub ConfigureLink(button As Button, url As String)
             button.Tag = url
             button.IsEnabled = url.Length > 0
             Dim site As String = If(button.Name = "WikiButton", "PCGamingWiki", If(button.Name = "GameFaqsButton", "GameFAQs", "Steam"))
@@ -113,11 +113,12 @@ Namespace Presentation
         ''' <param name="button">The action control.</param>
         ''' <param name="description">The action description.</param>
         ''' <param name="target">The target path or URL, if configured.</param>
-        Private Shared Sub SetActionToolTip(button As Button, description As String, target As String)
+        Private Sub SetActionToolTip(button As Button, description As String, target As String)
             If String.IsNullOrWhiteSpace(description) Then Throw New ArgumentException("An action description is required.", NameOf(description))
             Dim detail As String = If(String.IsNullOrWhiteSpace(target), "Target not configured.", target)
             button.ToolTip = New TextBlock() With {.Text = description & Environment.NewLine & Environment.NewLine & detail,
-                .TextWrapping = TextWrapping.Wrap, .MaxWidth = 420}
+                .TextWrapping = TextWrapping.Wrap, .MaxWidth = 420,
+                .Style = DirectCast(Me.FindResource("PopupRendering"), Style)}
             ToolTipService.SetShowOnDisabled(button, True)
         End Sub
 

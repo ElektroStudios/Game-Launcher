@@ -37,6 +37,25 @@ Namespace ProjectTests
             Assert.DoesNotContain("Selections reset when reopened", source)
         End Sub
 
+        ''' <summary>Checks that each website uses a plain label and the shared vector link icon.</summary>
+        <Fact, Trait("Category", "General")>
+        Public Sub CoverLinks_UseExternalLinkIcons()
+            Dim window As XDocument = XDocument.Load(SolutionFiles.GetProjectFile("Presentation/MainWindow.xaml"))
+            Dim styles As XDocument = XDocument.Load(SolutionFiles.GetProjectFile("Presentation/Styles.xaml"))
+            Dim links As XElement = window.Descendants(PresentationNamespace + "Grid").
+                Single(Function(grid As XElement) String.Equals(CStr(grid.Attribute(XamlNamespace + "Name")), "CoverLinks", StringComparison.Ordinal))
+            Dim buttons As XElement() = links.Elements(PresentationNamespace + "Button").ToArray()
+            AssertEx.SequenceEqual(Of String)(New String() {"Steam", "GameFAQs", "PCGamingWiki"},
+                         buttons.Select(Function(button As XElement) CStr(button.Attribute("Content"))).ToArray())
+            For Each button As XElement In buttons
+                Assert.Equal("{StaticResource LinkButton}", CStr(button.Attribute("Style")))
+            Next
+            Dim style As XElement = styles.Descendants(PresentationNamespace + "Style").
+                Single(Function(item As XElement) String.Equals(CStr(item.Attribute(XamlNamespace + "Key")), "LinkButton", StringComparison.Ordinal))
+            Dim icon As XElement = Assert.Single(style.Descendants(PresentationNamespace + "Path"))
+            Assert.False(String.IsNullOrWhiteSpace(CStr(icon.Attribute("Data"))))
+        End Sub
+
         ''' <summary>Verifies tool actions share the row with their toggle instead of adding another row.</summary>
         <Fact>
         Public Sub ToolActions_AreToTheLeftOfAlignedToggles()

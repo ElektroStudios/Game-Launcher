@@ -1,6 +1,11 @@
 ﻿# Game Launcher Change Log 📋
 
-## v3.0 *(current source version)* 🆕
+## v3.0.1 *(current source version)* 🆕
+
+ -  Improved text clarity in the WPF launcher and its tooltips with ClearType and display-optimized text formatting.
+ -  Replaced the arrows beside Steam, GameFAQs and PCGamingWiki with external link icons.
+
+## v3.0
 
 #### 🚀 New Features:
  -  Native WPF edition with automatic light/dark theme selection and high-contrast support.

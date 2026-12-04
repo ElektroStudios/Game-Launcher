@@ -6,6 +6,7 @@ Imports System.Runtime.ExceptionServices
 Imports System.Threading
 Imports System.Windows
 Imports System.Windows.Controls
+Imports System.Windows.Media
 Imports GameLauncher.Tests.Infrastructure
 Imports Launcher
 Imports Presentation
@@ -13,6 +14,29 @@ Imports Presentation
 Namespace PresentationTests
     ''' <summary>Exercises the actual compiled WPF window on an STA thread on Windows.</summary>
     Public NotInheritable Class WpfPresentationTests
+        ''' <summary>Checks inherited text settings and independently hosted action descriptions.</summary>
+        <Fact, Trait("Category", "General")>
+        Public Sub Window_UsesDisplayMetricsAndClearTypeForTextAndToolTips()
+            AssertEx.SkipUnlessWindows()
+            RunOnSta(Sub()
+                         Dim window As New MainWindow(New LauncherSettings() With {.Title = "Test game"})
+                         Try
+                             window.ResourceTabs.SelectedIndex = 2
+                             ArrangeContent(window)
+                             Dim description As TextBlock = Assert.IsType(Of TextBlock)(window.LaunchButton.ToolTip)
+                             For Each element As FrameworkElement In New FrameworkElement() {
+                                 window, window.GameTitle, window.LaunchLabel, window.NotesText, description}
+                                 Assert.Equal(TextFormattingMode.Display, TextOptions.GetTextFormattingMode(element))
+                                 Assert.Equal(TextRenderingMode.ClearType, TextOptions.GetTextRenderingMode(element))
+                                 Assert.True(element.UseLayoutRounding)
+                                 Assert.True(element.SnapsToDevicePixels)
+                             Next
+                         Finally
+                             window.Close()
+                         End Try
+                     End Sub)
+        End Sub
+
         ''' <summary>Verifies title identity, overflow behavior, version placement, and native window controls.</summary>
         <Fact>
         Public Sub Window_PreservesTitleAndNativeChrome()
