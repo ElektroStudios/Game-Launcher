@@ -48,18 +48,16 @@ Namespace LauncherTests
         <Fact>
         Public Sub Read_ShippedTemplate_WithManyEmptyValues_DoesNotThrow()
 
-            ' This is the scenario of the reported bug: every empty value of the shipped template
-            ' ("Version =", "Notes   =", "SteamUrl       =", ...) threw a first-chance NullReferenceException,
-            ' which broke into the debugger on every run.
+            ' Verify that empty optional values in the shipped INI template are handled correctly.
             Dim content As String = File.ReadAllText(SolutionFiles.GetProjectFile(LauncherSettingsReader.IniFileName), Encoding.Default)
 
             Dim settings As LauncherSettings = ReadSettings(content)
 
-            Assert.Equal("Title Example", settings.Title)
+            Assert.Equal("Game Title", settings.Title)
             Assert.NotEqual(String.Empty, settings.GameExecutablePath)
             Assert.NotEqual(String.Empty, settings.PortraitPath)
             Assert.Equal(String.Empty, settings.Version)
-            Assert.Equal(String.Empty, settings.Notes)
+            Assert.Equal("GitHub repository: https://github.com/ElektroStudios/Game-Launcher", settings.Notes)
             Assert.Equal(String.Empty, settings.SteamUrl)
             Assert.Equal(String.Empty, settings.GamefaqsUrl)
             Assert.Equal(String.Empty, settings.PCGamingWikiUrl)
@@ -82,7 +80,7 @@ Namespace LauncherTests
 
             Dim settings As LauncherSettings = ReadSettings(content)
 
-            Assert.Equal(Path.Combine(BaseDirectory, "Game", "test.exe"), settings.GameExecutablePath)
+            Assert.Equal(Path.Combine(BaseDirectory, "My Game", "game.exe"), settings.GameExecutablePath)
             Assert.Equal(Path.Combine(BaseDirectory, "Cover.jpg"), settings.PortraitPath)
             Assert.Equal(Path.Combine(BaseDirectory, "Config"), settings.GameConfigBackupDirectory)
             Assert.Equal(Path.Combine(BaseDirectory, "Savegame"), settings.GameSaveBackupDirectory)
@@ -94,7 +92,7 @@ Namespace LauncherTests
 
             Using ini As New IniFile(SolutionFiles.GetProjectFile(LauncherSettingsReader.IniFileName), Encoding.Default, FileAccess.Read)
                 Dim settings As LauncherSettings = LauncherSettingsReader.Read(ini.Sections, BaseDirectory)
-                Assert.Equal("Title Example", settings.Title)
+                Assert.Equal("Game Title", settings.Title)
             End Using
 
         End Sub

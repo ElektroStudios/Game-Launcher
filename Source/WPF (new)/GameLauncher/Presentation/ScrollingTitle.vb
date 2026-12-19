@@ -45,6 +45,7 @@ Namespace Presentation
         ''' <summary>Initializes a new instance of the <see cref="ScrollingTitle"/> class.</summary>
         Public Sub New()
             ClipToBounds = True
+            ToolTipService.SetIsEnabled(Me, False)
             AddHandler clock.Tick, AddressOf Advance
             AddHandler Loaded, AddressOf ViewLoaded
             AddHandler Unloaded, AddressOf ViewUnloaded
@@ -74,7 +75,14 @@ Namespace Presentation
 
         ''' <inheritdoc/>
         Protected Overrides Function ArrangeOverride(finalSize As Size) As Size
-            If Child Is Nothing Then Return finalSize
+            If Child Is Nothing Then
+                CancelGesture()
+                limit = 0
+                SetOffset(0)
+                ResumeAnimation()
+                UpdateToolTipAvailability()
+                Return finalSize
+            End If
             Dim textWidth As Double = Child.DesiredSize.Width
             Child.Arrange(New Rect(0, 0, Math.Max(finalSize.Width, textWidth), finalSize.Height))
             If Child.RenderTransform IsNot translation Then Child.RenderTransform = translation
@@ -85,8 +93,19 @@ Namespace Presentation
                 SetOffset(If(paused, ScrollOffset, 0))
                 ResumeAnimation()
             End If
+            UpdateToolTipAvailability()
             Return finalSize
         End Function
+
+        ''' <summary>Shows the full title only when its measured width overflows and no drag is active.</summary>
+        Private Sub UpdateToolTipAvailability()
+            Dim enabled As Boolean = limit > 0 AndAlso Not trackingMouse
+            ToolTipService.SetIsEnabled(Me, enabled)
+            If Not enabled Then
+                Dim popup As ToolTip = TryCast(ToolTip, ToolTip)
+                If popup IsNot Nothing AndAlso popup.IsOpen Then popup.IsOpen = False
+            End If
+        End Sub
 
         ''' <summary>Clamps the translation to the measured overflow.</summary>
         ''' <param name="value">The requested offset.</param>
@@ -129,9 +148,7 @@ Namespace Presentation
             pressOffset = ScrollOffset
             doublePress = e.ClickCount >= 2
             clock.Stop()
-            Dim popup As ToolTip = TryCast(ToolTip, ToolTip)
-            If popup IsNot Nothing Then popup.IsOpen = False
-            ToolTipService.SetIsEnabled(Me, False)
+            UpdateToolTipAvailability()
             e.Handled = True
         End Sub
 
@@ -173,7 +190,7 @@ Namespace Presentation
             MyBase.OnLostMouseCapture(e)
             If Not trackingMouse Then Return
             trackingMouse = False
-            ToolTipService.SetIsEnabled(Me, True)
+            UpdateToolTipAvailability()
             ResumeAnimation()
         End Sub
 
@@ -181,7 +198,7 @@ Namespace Presentation
         Private Sub CancelGesture()
             If Not trackingMouse Then Return
             trackingMouse = False
-            ToolTipService.SetIsEnabled(Me, True)
+            UpdateToolTipAvailability()
             If IsMouseCaptured Then ReleaseMouseCapture()
         End Sub
 

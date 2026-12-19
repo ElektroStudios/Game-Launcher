@@ -6,8 +6,9 @@
  -  HTTP and HTTPS links in Notes can now be opened in the default browser.
  -  Triple-click and drag in Notes to select complete visual lines, including wrapped lines. Further consecutive clicks alternate between word and line selection.
  -  Text selection in Notes remains visible when switching between tabs, and the caret stays hidden until the notes are clicked.
- -  Removed the redundant tooltip from the game version label.
- -  In-app message boxes now follow the launcher's light or dark theme, including confirmation prompts and error messages.
+ -  Removed redundant tooltips from the game version label, game titles that fit, and actions without configured targets.
+ -  Clarified the game cover enlargement tooltip.
+ -  In-app message boxes now follow the launcher's light or dark theme, including confirmation prompts and error messages, with consistent English button captions.
 
 ## v3.0.1
 

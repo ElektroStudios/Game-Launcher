@@ -20,7 +20,7 @@ Namespace PresentationTests
         Public Sub Window_UsesDisplayMetricsAndClearTypeForTextAndToolTips()
             AssertEx.SkipUnlessWindows()
             RunOnSta(Sub()
-                         Dim window As New MainWindow(New LauncherSettings() With {.Title = "Test game"})
+                         Dim window As New MainWindow(New LauncherSettings() With {.Title = "Test game", .GameExecutablePath = Path.Combine(Path.GetTempPath(), "test-game.exe")})
                          Try
                              window.ResourceTabs.SelectedIndex = 2
                              ArrangeContent(window)
@@ -60,6 +60,7 @@ Namespace PresentationTests
                              ' Measure its visible content directly; no native window needs to be shown.
                              ArrangeContent(window)
                              Assert.True(window.TitleViewport.ScrollLimit > 0)
+                             Assert.True(ToolTipService.GetIsEnabled(window.TitleViewport))
                              Assert.Equal(0.0R, window.TitleViewport.ScrollOffset)
                              Assert.True(window.GameTitle.ActualWidth > window.TitleViewport.ActualWidth)
                              Assert.True(window.GameTitle.ActualHeight > 0, "The title must be laid out before comparing positions.")
@@ -80,17 +81,21 @@ Namespace PresentationTests
             AssertEx.SkipUnlessWindows()
             RunOnSta(Sub()
                          Dim title As New TextBlock() With {.Text = "Test game", .FontSize = 30}
-                         Dim viewport As New ScrollingTitle() With {.Child = title}
+                         Dim viewport As New ScrollingTitle() With {.Child = title, .ToolTip = "Test game"}
+                         Assert.False(ToolTipService.GetIsEnabled(viewport))
                          viewport.Measure(New Size(400, 60))
                          viewport.Arrange(New Rect(0, 0, 400, 60))
                          Assert.Equal(0.0R, viewport.ScrollLimit)
+                         Assert.False(ToolTipService.GetIsEnabled(viewport))
                          viewport.Measure(New Size(40, 60))
                          viewport.Arrange(New Rect(0, 0, 40, 60))
                          Assert.True(viewport.ScrollLimit > 0)
+                         Assert.True(ToolTipService.GetIsEnabled(viewport))
                          Assert.Equal(0.0R, viewport.ScrollOffset)
                          viewport.Measure(New Size(400, 60))
                          viewport.Arrange(New Rect(0, 0, 400, 60))
                          Assert.Equal(0.0R, viewport.ScrollLimit)
+                         Assert.False(ToolTipService.GetIsEnabled(viewport))
                      End Sub)
         End Sub
 
@@ -414,9 +419,9 @@ Namespace PresentationTests
                      End Sub)
         End Sub
 
-        ''' <summary>Checks descriptive tooltips for absent paths and readable, selectable notes.</summary>
+        ''' <summary>Checks that unconfigured actions have no tooltips and notes hide the initial caret.</summary>
         <Fact>
-        Public Sub Actions_HaveDescriptions_AndNotesHideTheInitialCaret()
+        Public Sub UnconfiguredActions_HaveNoToolTips_AndNotesHideTheInitialCaret()
             AssertEx.SkipUnlessWindows()
 
             RunOnSta(Sub()
@@ -432,13 +437,11 @@ Namespace PresentationTests
                                  window.LaunchButton, window.SteamButton,
                                  window.GameFaqsButton, window.WikiButton
                              }
-                                 Dim text As TextBlock = Assert.IsType(Of TextBlock)(button.ToolTip)
-
-                                 Assert.False(String.IsNullOrWhiteSpace(text.Text))
-                                 Assert.Contains("Target not configured.", text.Text)
-                                 Assert.True(text.Text.IndexOf(Environment.NewLine, StringComparison.Ordinal) > 20)
+                                 Assert.Null(button.ToolTip)
+                                 Assert.False(ToolTipService.GetShowOnDisabled(button))
                              Next
 
+                             Assert.Equal("Click to enlarge the game cover", CStr(window.CoverButton.ToolTip))
                              Assert.Null(window.TrainerToggle.ToolTip)
                              Assert.Null(window.XpadderToggle.ToolTip)
                              Assert.True(window.NotesText.IsReadOnly)
@@ -453,6 +456,64 @@ Namespace PresentationTests
                      End Sub)
         End Sub
 
+        ''' <summary>Checks that configured paths and URLs keep their descriptive tooltips even when disabled.</summary>
+        <Fact, Trait("Category", "General")>
+        Public Sub ConfiguredActions_KeepTargetToolTips()
+            AssertEx.SkipUnlessWindows()
+            RunOnSta(Sub()
+                         Using temp As New TempDirectory()
+                             Dim settings As New LauncherSettings() With {
+                                 .Title = "Test game", .GameExecutablePath = temp.Combine("game.exe"),
+                                 .SteamUrl = "https://store.steampowered.com/", .GamefaqsUrl = "https://gamefaqs.gamespot.com/",
+                                 .PCGamingWikiUrl = "https://www.pcgamingwiki.com/", .GameSaveDirectory = temp.Combine("saves"),
+                                 .GameSaveBackupDirectory = temp.Combine("save-backup"), .GameConfigDirectory = temp.Combine("config"),
+                                 .GameConfigBackupDirectory = temp.Combine("config-backup"), .TrainerExecutablePath = temp.Combine("trainer.exe"),
+                                 .XpadderExecutablePath = temp.Combine("xpadder.exe"), .XpadderProfilePath = temp.Combine("game.xpadderprofile")}
+                             Dim window As New MainWindow(settings)
+                             Try
+                                 Dim buttons As Button() = {window.LaunchButton, window.GameFolderButton, window.SteamButton,
+                                     window.GameFaqsButton, window.WikiButton, window.SaveOpenButton, window.SaveBackupButton,
+                                     window.ConfigOpenButton, window.ConfigBackupButton, window.TrainerRunButton, window.TrainerFolderButton,
+                                     window.XpadderRunButton, window.XpadderFolderButton, window.ProfileButton}
+                                 Dim targets As String() = {settings.GameExecutablePath, settings.GameExecutablePath, settings.SteamUrl,
+                                     settings.GamefaqsUrl, settings.PCGamingWikiUrl, settings.GameSaveDirectory, settings.GameSaveBackupDirectory,
+                                     settings.GameConfigDirectory, settings.GameConfigBackupDirectory, settings.TrainerExecutablePath, settings.TrainerExecutablePath,
+                                     settings.XpadderExecutablePath, settings.XpadderExecutablePath, settings.XpadderProfilePath}
+                                 For i As Integer = 0 To buttons.Length - 1
+                                     Dim description As TextBlock = Assert.IsType(Of TextBlock)(buttons(i).ToolTip)
+                                     Assert.EndsWith(Environment.NewLine & Environment.NewLine & targets(i), description.Text, StringComparison.Ordinal)
+                                     Assert.True(ToolTipService.GetShowOnDisabled(buttons(i)))
+                                 Next
+                                 Assert.False(window.LaunchButton.IsEnabled)
+                             Finally
+                                 window.Close()
+                             End Try
+                         End Using
+                     End Sub)
+        End Sub
+
+        ''' <summary>Checks that Browse remains actionable with only a backup path, but has no unconfigured target tooltip.</summary>
+        <Fact, Trait("Category", "General")>
+        Public Sub BackupOnly_BrowseHasNoTargetToolTip()
+            AssertEx.SkipUnlessWindows()
+            RunOnSta(Sub()
+                         Using temp As New TempDirectory()
+                             Dim window As New MainWindow(New LauncherSettings() With {.Title = "Test game",
+                                 .GameSaveBackupDirectory = temp.Combine("save-backup"), .GameConfigBackupDirectory = temp.Combine("config-backup")})
+                             Try
+                                 Assert.True(window.SaveOpenButton.IsEnabled)
+                                 Assert.True(window.ConfigOpenButton.IsEnabled)
+                                 Assert.Null(window.SaveOpenButton.ToolTip)
+                                 Assert.Null(window.ConfigOpenButton.ToolTip)
+                                 Assert.NotNull(window.SaveBackupButton.ToolTip)
+                                 Assert.NotNull(window.ConfigBackupButton.ToolTip)
+                             Finally
+                                 window.Close()
+                             End Try
+                         End Using
+                     End Sub)
+        End Sub
+
         ''' <summary>Checks restoration defaults, switch independence, descriptions, and unavailable tooltips.</summary>
         <Fact>
         Public Sub RestorationSwitches_RefreshDescriptionsWithoutPersisting()
@@ -461,7 +522,7 @@ Namespace PresentationTests
                          Using temp As New TempDirectory()
                              Dim backup As String = temp.Combine("backup")
                              Directory.CreateDirectory(backup)
-                             Dim settings As New LauncherSettings() With {.Title = "Test game",
+                             Dim settings As New LauncherSettings() With {.Title = "Test game", .GameExecutablePath = temp.Combine("game.exe"),
                                  .GameSaveDirectory = temp.Combine("savegames"), .GameSaveBackupDirectory = backup,
                                  .GameConfigDirectory = temp.Combine("config"), .GameConfigBackupDirectory = backup}
                              Dim window As New MainWindow(settings)
@@ -511,6 +572,7 @@ Namespace PresentationTests
                              Assert.Equal("Test title", dialog.Title)
                              Assert.Equal("Test message", dialog.TextBlockMessage.Text)
                              Assert.Equal(Visibility.Visible, dialog.ButtonOk.Visibility)
+                             Assert.Equal("OK", CStr(dialog.ButtonOk.Content))
                              Assert.True(dialog.ButtonOk.IsDefault)
                              Assert.True(dialog.ButtonOk.IsCancel)
                              Assert.Equal(Visibility.Collapsed, dialog.ButtonYes.Visibility)
@@ -535,6 +597,8 @@ Namespace PresentationTests
                              Assert.Equal(Visibility.Collapsed, dialog.ButtonOk.Visibility)
                              Assert.Equal(Visibility.Visible, dialog.ButtonYes.Visibility)
                              Assert.Equal(Visibility.Visible, dialog.ButtonNo.Visibility)
+                             Assert.Equal("_Yes", CStr(dialog.ButtonYes.Content))
+                             Assert.Equal("_No", CStr(dialog.ButtonNo.Content))
                              Assert.True(dialog.ButtonYes.IsDefault)
                              Assert.False(dialog.ButtonNo.IsCancel)
                              Assert.Equal(MessageBoxResult.No, dialog.Result)

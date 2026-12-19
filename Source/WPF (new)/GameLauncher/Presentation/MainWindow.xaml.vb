@@ -96,7 +96,7 @@ Namespace Presentation
             SetActionToolTip(button, "Open " & site & " in your browser.", url)
         End Sub
 
-        ''' <summary>Describes every action independently of whether its target is configured.</summary>
+        ''' <summary>Describes each action whose target is configured.</summary>
         Private Sub ConfigureActionToolTips()
             SetActionToolTip(GameFolderButton, "Open Explorer and select the game executable.", settings.GameExecutablePath)
             SetActionToolTip(SaveOpenButton, "Browse the folder containing this game's savegames.", settings.GameSaveDirectory)
@@ -110,14 +110,18 @@ Namespace Presentation
             SetActionToolTip(XpadderRunButton, "Start Xpadder now, using the configured profile if available.", settings.XpadderExecutablePath)
         End Sub
 
-        ''' <summary>Assigns a nonempty, wrapping action description and optional target to a button.</summary>
+        ''' <summary>Assigns a wrapping action description and target, or removes the tooltip when the target is unset.</summary>
         ''' <param name="button">The action control.</param>
         ''' <param name="description">The action description.</param>
         ''' <param name="target">The target path or URL, if configured.</param>
         Private Sub SetActionToolTip(button As Button, description As String, target As String)
             If String.IsNullOrWhiteSpace(description) Then Throw New ArgumentException("An action description is required.", NameOf(description))
-            Dim detail As String = If(String.IsNullOrWhiteSpace(target), "Target not configured.", target)
-            button.ToolTip = New TextBlock() With {.Text = description & Environment.NewLine & Environment.NewLine & detail,
+            If String.IsNullOrWhiteSpace(target) Then
+                button.ToolTip = Nothing
+                ToolTipService.SetShowOnDisabled(button, False)
+                Return
+            End If
+            button.ToolTip = New TextBlock() With {.Text = description & Environment.NewLine & Environment.NewLine & target,
                 .TextWrapping = TextWrapping.Wrap, .MaxWidth = 420,
                 .Style = DirectCast(Me.FindResource("PopupRendering"), Style)}
             ToolTipService.SetShowOnDisabled(button, True)

@@ -8,7 +8,7 @@
   <Grid x:Name="ContentGrid" Height="404" Margin="20,20,20,16">
         <Grid.ColumnDefinitions><ColumnDefinition x:Name="CoverColumn" Width="240"/><ColumnDefinition x:Name="CoverGap" Width="20"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
         <Grid x:Name="CoverPanel"><Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-          <Button x:Name="CoverButton" Padding="0" BorderThickness="0" Background="Transparent" ToolTip="Enlarge game cover" Click="Cover_Click" AutomationProperties.Name="Enlarge game cover">
+          <Button x:Name="CoverButton" Padding="0" BorderThickness="0" Background="Transparent" ToolTip="Click to enlarge the game cover" Click="Cover_Click" AutomationProperties.Name="Enlarge game cover">
             <Button.Template><ControlTemplate TargetType="Button"><Border CornerRadius="9" Background="{DynamicResource Panel}"><ContentPresenter/></Border><ControlTemplate.Triggers><Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.6"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Button.Template>
             <Grid><Image x:Name="CoverImage" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
               <Border x:Name="MissingCover" Background="{DynamicResource Panel}" CornerRadius="9" Visibility="Collapsed"><StackPanel VerticalAlignment="Center"><TextBlock Text="&#xE7FC;" Style="{StaticResource Glyph}" FontSize="40"/><TextBlock Text="No cover available" HorizontalAlignment="Center" Margin="0,16,0,0" Style="{StaticResource SecondaryTextStyle}"/></StackPanel></Border>

@@ -76,9 +76,9 @@ Namespace Presentation
         ''' <summary>Configures visibility, access keys, and default/cancel buttons as in the upstream dialog.</summary>
         Private Sub DisplayButtons()
             Dim okOnly As Boolean = buttonSet = MessageBoxButton.OK
-            ButtonOk.Content = MessageBoxLocalization.GetCaption(800UI, "_OK")
-            ButtonYes.Content = MessageBoxLocalization.GetCaption(805UI, "_Yes")
-            ButtonNo.Content = MessageBoxLocalization.GetCaption(806UI, "_No")
+            ButtonOk.Content = MessageBoxLocalization.OkCaption
+            ButtonYes.Content = MessageBoxLocalization.YesCaption
+            ButtonNo.Content = MessageBoxLocalization.NoCaption
             ButtonOk.Visibility = If(okOnly, Visibility.Visible, Visibility.Collapsed)
             ButtonYes.Visibility = If(okOnly, Visibility.Collapsed, Visibility.Visible)
             ButtonNo.Visibility = ButtonYes.Visibility
