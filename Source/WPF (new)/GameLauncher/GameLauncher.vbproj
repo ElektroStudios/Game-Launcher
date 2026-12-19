@@ -74,6 +74,8 @@
     <Compile Include="Launcher\ToolSelection.vb" />
     <Compile Include="My Project\AssemblyInfo.vb" />
     <Compile Include="Presentation\MainWindow.xaml.vb" />
+    <Compile Include="Presentation\NotesRichTextBox.vb" />
+    <Compile Include="Presentation\ScrollingTitle.vb" />
     <Compile Include="Presentation\ThemeManager.vb" />
     <Compile Include="Program.vb" />
     <Compile Include="User Controls\DevFloatingPicture.vb" />

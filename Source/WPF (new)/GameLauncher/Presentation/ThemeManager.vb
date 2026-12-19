@@ -49,10 +49,10 @@ Namespace Presentation
         ''' <param name="window">The WPF window to update.</param>
         Friend Shared Sub Apply(window As Window)
             Dim dark As Boolean = ReadDarkPreference()
-            Dim names As String() = {"MainBackground", "Surface", "Panel", "Line", "PrimaryText", "SecondaryText", "Accent", "AccentText", "Hover", "ToggleTrack", "Success", "Error"}
+            Dim names As String() = {"MainBackground", "Surface", "Panel", "Line", "PrimaryText", "SecondaryText", "Accent", "AccentText", "Hover", "ToggleTrack", "Success", "Error", "NotesLink"}
             Dim values As String() = If(dark,
-                {"#17191F", "#1D2027", "#242831", "#363D49", "#EAEAF0", "#ADB5C5", "#E9BB76", "#211C16", "#333946", "#555F70", "#9AD4B0", "#FFA6A6"},
-                {"#FAFAFC", "#F0F1F5", "#FFFFFF", "#CFD3DD", "#20232D", "#5F6878", "#E9BB76", "#211C16", "#E6E9F0", "#757F90", "#246640", "#B12535"})
+                {"#17191F", "#1D2027", "#242831", "#363D49", "#EAEAF0", "#ADB5C5", "#E9BB76", "#211C16", "#333946", "#555F70", "#9AD4B0", "#FFA6A6", "#91C5FF"},
+                {"#FAFAFC", "#F0F1F5", "#FFFFFF", "#CFD3DD", "#20232D", "#5F6878", "#E9BB76", "#211C16", "#E6E9F0", "#757F90", "#246640", "#B12535", "#175FA8"})
             For i As Integer = 0 To names.Length - 1
                 Dim brush As New SolidColorBrush(CType(ColorConverter.ConvertFromString(values(i)), Color))
                 brush.Freeze()
@@ -65,6 +65,7 @@ Namespace Presentation
                 For Each name As String In {"PrimaryText", "SecondaryText", "Line", "ToggleTrack", "Success", "Error"}
                     window.Resources(name) = SystemColors.WindowTextBrush
                 Next
+                window.Resources("NotesLink") = SystemColors.HotTrackBrush
                 window.Resources("Accent") = SystemColors.HighlightBrush
                 window.Resources("AccentText") = SystemColors.HighlightTextBrush
                 dark = False

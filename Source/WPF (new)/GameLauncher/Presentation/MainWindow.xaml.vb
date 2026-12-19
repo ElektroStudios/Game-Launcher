@@ -5,6 +5,7 @@ Option Infer Off
 Imports System.Windows
 Imports System.Windows.Controls
 Imports System.Windows.Interop
+Imports System.Windows.Navigation
 Imports UI.Components
 Imports System.Windows.Media
 Imports System.Windows.Media.Imaging
@@ -61,7 +62,7 @@ Namespace Presentation
             Title = settings.Title & " | Game Launcher"
             GameTitle.Text = settings.Title
             GameVersion.Text = If(settings.Version.Length = 0, "Version not specified", "Version " & settings.Version)
-            NotesText.Text = If(settings.Notes.Length = 0, "No notes for this game.", settings.Notes)
+            NotesText.SetNotes(If(settings.Notes.Length = 0, "No notes for this game.", settings.Notes))
             TrainerToggle.IsChecked = selection.TrainerEnabled
             XpadderToggle.IsChecked = selection.XpadderEnabled
             SaveRestoreToggle.IsChecked = canRestoreSavegames
@@ -191,6 +192,7 @@ Namespace Presentation
         ''' <param name="e">The event arguments.</param>
         Private Sub WindowClosed(sender As Object, e As EventArgs)
             isClosed = True
+            TitleViewport.StopAnimation()
             RemoveHandler SystemEvents.UserPreferenceChanged, AddressOf WindowsPreferenceChanged
             RemoveHandler session.ToolFailed, AddressOf OnToolFailed
             RemoveHandler session.GameStarted, AddressOf OnGameStarted
@@ -381,6 +383,18 @@ Namespace Presentation
                 Directory.CreateDirectory(path)
             End If
             OpenDirectory(path)
+        End Sub
+
+        ''' <summary>Opens an HTTP or HTTPS link from the notes in the default browser.</summary>
+        ''' <param name="sender">The notes control.</param>
+        ''' <param name="e">The requested navigation.</param>
+        Private Sub NotesLink_RequestNavigate(sender As Object, e As RequestNavigateEventArgs)
+            e.Handled = True
+            If Not NotesRichTextBox.IsWebAddress(e.Uri) Then Return
+            Execute(Sub()
+                        Using process As Process = Process.Start(New ProcessStartInfo(e.Uri.AbsoluteUri) With {.UseShellExecute = True})
+                        End Using
+                    End Sub)
         End Sub
 
         ''' <summary>Opens a configured web link.</summary>

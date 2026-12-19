@@ -6,6 +6,7 @@ Imports System.Runtime.ExceptionServices
 Imports System.Threading
 Imports System.Windows
 Imports System.Windows.Controls
+Imports System.Windows.Documents
 Imports System.Windows.Media
 Imports GameLauncher.Tests.Infrastructure
 Imports Launcher
@@ -48,20 +49,161 @@ Namespace PresentationTests
                          Try
                              Assert.Equal(title & " | Game Launcher", window.Title)
                              Assert.Equal(title, window.GameTitle.Text)
-                             Assert.Equal(TextTrimming.CharacterEllipsis, window.GameTitle.TextTrimming)
-                             Assert.NotNull(window.GameTitle.ToolTip)
+                             Assert.Equal(TextTrimming.None, window.GameTitle.TextTrimming)
+                             Assert.True(window.TitleViewport.ClipToBounds)
+                             Assert.NotNull(window.TitleViewport.ToolTip)
                              Assert.Equal("Version 1.0.2", window.GameVersion.Text)
+                             Assert.Null(window.GameVersion.ToolTip)
                              Assert.Equal(WindowStyle.SingleBorderWindow, window.WindowStyle)
                              Assert.Equal(ResizeMode.CanMinimize, window.ResizeMode)
                              ' An unshown Window is Collapsed and skips its layout pass.
                              ' Measure its visible content directly; no native window needs to be shown.
                              ArrangeContent(window)
+                             Assert.True(window.TitleViewport.ScrollLimit > 0)
+                             Assert.Equal(0.0R, window.TitleViewport.ScrollOffset)
+                             Assert.True(window.GameTitle.ActualWidth > window.TitleViewport.ActualWidth)
                              Assert.True(window.GameTitle.ActualHeight > 0, "The title must be laid out before comparing positions.")
                              Assert.True(window.GameVersion.ActualHeight > 0, "The version must be laid out before comparing positions.")
                              Dim titlePosition As Point = window.GameTitle.TranslatePoint(New Point(), window.ContentGrid)
                              Dim versionPosition As Point = window.GameVersion.TranslatePoint(New Point(), window.ContentGrid)
                              Assert.True(versionPosition.Y >= titlePosition.Y + window.GameTitle.ActualHeight,
                                  $"Version Y={versionPosition.Y}; title Y={titlePosition.Y}; title height={window.GameTitle.ActualHeight}.")
+                         Finally
+                             window.Close()
+                         End Try
+                     End Sub)
+        End Sub
+
+        ''' <summary>Checks that a short title stays stationary and overflow is recalculated on resize.</summary>
+        <Fact, Trait("Category", "General")>
+        Public Sub TitleViewport_ScrollsOnlyWhenTextOverflows()
+            AssertEx.SkipUnlessWindows()
+            RunOnSta(Sub()
+                         Dim title As New TextBlock() With {.Text = "Test game", .FontSize = 30}
+                         Dim viewport As New ScrollingTitle() With {.Child = title}
+                         viewport.Measure(New Size(400, 60))
+                         viewport.Arrange(New Rect(0, 0, 400, 60))
+                         Assert.Equal(0.0R, viewport.ScrollLimit)
+                         viewport.Measure(New Size(40, 60))
+                         viewport.Arrange(New Rect(0, 0, 40, 60))
+                         Assert.True(viewport.ScrollLimit > 0)
+                         Assert.Equal(0.0R, viewport.ScrollOffset)
+                         viewport.Measure(New Size(400, 60))
+                         viewport.Arrange(New Rect(0, 0, 400, 60))
+                         Assert.Equal(0.0R, viewport.ScrollLimit)
+                     End Sub)
+        End Sub
+
+        ''' <summary>Checks URL detection, safe schemes, and preservation of surrounding plain text.</summary>
+        <Fact, Trait("Category", "General")>
+        Public Sub Notes_RecognizeWebLinksWithoutChangingText()
+            AssertEx.SkipUnlessWindows()
+            RunOnSta(Sub()
+                         Dim notes As String = "See (https://example.com/wiki/Test_(game)), HTTP://example.org/?a=1&b=2. ftp://example.com"
+                         Dim window As New MainWindow(New LauncherSettings() With {.Title = "Test game", .Notes = notes})
+                         Try
+                             Dim paragraph As Paragraph = Assert.IsType(Of Paragraph)(window.NotesText.Document.Blocks.FirstBlock)
+                             Assert.Equal(notes, New TextRange(paragraph.ContentStart, paragraph.ContentEnd).Text)
+                             Dim links As Hyperlink() = paragraph.Inlines.OfType(Of Hyperlink)().ToArray()
+                             Assert.Equal(2, links.Length)
+                             Assert.Equal("https://example.com/wiki/Test_(game)", links(0).NavigateUri.AbsoluteUri)
+                             Assert.Equal("http://example.org/?a=1&b=2", links(1).NavigateUri.AbsoluteUri)
+                             Assert.False(NotesRichTextBox.IsWebAddress(New Uri("file:///C:/test.txt")))
+                             Assert.False(NotesRichTextBox.IsWebAddress(New Uri("javascript:alert(1)")))
+                             Assert.False(NotesRichTextBox.IsWebAddress(New Uri("relative", UriKind.Relative)))
+                             Assert.False(NotesRichTextBox.IsWebAddress(Nothing))
+                         Finally
+                             window.Close()
+                         End Try
+                     End Sub)
+        End Sub
+
+        ''' <summary>Checks that line selection includes the entire clicked line and not the next one.</summary>
+        <Fact, Trait("Category", "General")>
+        Public Sub Notes_SelectCompleteVisualLine()
+            AssertEx.SkipUnlessWindows()
+            RunOnSta(Sub()
+                         Dim window As New MainWindow(New LauncherSettings() With {.Title = "Test game", .Notes = "First line" & Environment.NewLine & "Second line"})
+                         Try
+                             window.ResourceTabs.SelectedIndex = 2
+                             ArrangeContent(window)
+                             Dim paragraph As Paragraph = Assert.IsType(Of Paragraph)(window.NotesText.Document.Blocks.FirstBlock)
+                             Dim firstRun As Run = Assert.IsType(Of Run)(paragraph.Inlines.FirstInline)
+                             Dim secondRun As Run = Assert.IsType(Of Run)(paragraph.Inlines.LastInline)
+                             Assert.True(window.NotesText.SelectLineAt(firstRun.ContentStart.GetPositionAtOffset(3)))
+                             Assert.Equal("First line", window.NotesText.Selection.Text.TrimEnd(ControlChars.Cr, ControlChars.Lf))
+                             Assert.True(window.NotesText.SelectLineAt(secondRun.ContentStart.GetPositionAtOffset(3)))
+                             Assert.Equal("Second line", window.NotesText.Selection.Text.TrimEnd(ControlChars.Cr, ControlChars.Lf))
+                         Finally
+                             window.Close()
+                         End Try
+                     End Sub)
+        End Sub
+
+        ''' <summary>Checks consecutive clicks alternate between line and word without changing the native double-click selection.</summary>
+        <Fact, Trait("Category", "General")>
+        Public Sub Notes_ConsecutiveClicksAlternateLineAndWord()
+            AssertEx.SkipUnlessWindows()
+            RunOnSta(Sub()
+                         Dim window As New MainWindow(New LauncherSettings() With {.Title = "Test game", .Notes = "First line" & Environment.NewLine & "Second line"})
+                         Try
+                             window.ResourceTabs.SelectedIndex = 2
+                             ArrangeContent(window)
+                             Dim paragraph As Paragraph = Assert.IsType(Of Paragraph)(window.NotesText.Document.Blocks.FirstBlock)
+                             Dim firstRun As Run = Assert.IsType(Of Run)(paragraph.Inlines.FirstInline)
+                             Dim position As TextPointer = firstRun.ContentStart.GetPositionAtOffset(2)
+                             Dim notes As NotesRichTextBox = window.NotesText
+                             ' Model the word range selected by WPF's native double-click handler.
+                             notes.Selection.Select(firstRun.ContentStart, firstRun.ContentStart.GetPositionAtOffset(5))
+                             Assert.False(notes.SelectConsecutiveClickAt(position, 2))
+                             For clickCount As Integer = 3 To 8
+                                 Assert.True(notes.SelectConsecutiveClickAt(position, clickCount))
+                                 Dim expected As String = If(clickCount Mod 2 = 0, "First", "First line")
+                                 Assert.Equal(expected, notes.Selection.Text.TrimEnd(ControlChars.Cr, ControlChars.Lf))
+                             Next
+                         Finally
+                             window.Close()
+                         End Try
+                     End Sub)
+        End Sub
+
+        ''' <summary>Checks that successive clicks remain in one sequence even after the initial double-click time has elapsed.</summary>
+        <Fact, Trait("Category", "General")>
+        Public Sub Notes_ClickSequenceUsesRollingTiming()
+            AssertEx.SkipUnlessWindows()
+            RunOnSta(Sub()
+                         Dim notes As New NotesRichTextBox()
+                         Dim interval As Integer = System.Windows.Forms.SystemInformation.DoubleClickTime
+                         Dim stepTime As Integer = Math.Max(1, interval \ 2)
+                         Dim location As New Point(100, 100)
+                         For clickCount As Integer = 1 To 8
+                             Assert.Equal(clickCount, notes.RegisterClick(location, clickCount * stepTime))
+                         Next
+                         Assert.Equal(1, notes.RegisterClick(location, 8 * stepTime + interval))
+                         Assert.Equal(1, notes.RegisterClick(New Point(10000, 10000), 8 * stepTime + interval + 1))
+                     End Sub)
+        End Sub
+
+        ''' <summary>Checks that Notes retains its selection when switching tabs and permits inactive highlighting.</summary>
+        <Fact, Trait("Category", "General")>
+        Public Sub Notes_SelectionSurvivesTabChanges()
+            AssertEx.SkipUnlessWindows()
+            RunOnSta(Sub()
+                         Dim window As New MainWindow(New LauncherSettings() With {.Title = "Test game", .Notes = "First line"})
+                         Try
+                             window.ResourceTabs.SelectedIndex = 2
+                             ArrangeContent(window)
+                             Dim paragraph As Paragraph = Assert.IsType(Of Paragraph)(window.NotesText.Document.Blocks.FirstBlock)
+                             Dim firstRun As Run = Assert.IsType(Of Run)(paragraph.Inlines.FirstInline)
+                             window.NotesText.Selection.Select(firstRun.ContentStart, firstRun.ContentStart.GetPositionAtOffset(5))
+                             Assert.True(window.NotesText.IsInactiveSelectionHighlightEnabled)
+                             window.ResourceTabs.SelectedIndex = 0
+                             ArrangeContent(window)
+                             window.ResourceTabs.SelectedIndex = 1
+                             ArrangeContent(window)
+                             window.ResourceTabs.SelectedIndex = 2
+                             ArrangeContent(window)
+                             Assert.Equal("First", window.NotesText.Selection.Text)
                          Finally
                              window.Close()
                          End Try
@@ -135,7 +277,8 @@ Namespace PresentationTests
                              Assert.Equal("Not configured", window.SaveStatus.Text)
                              Assert.Equal("Not configured", window.ConfigStatus.Text)
                              Assert.Equal("Version not specified", window.GameVersion.Text)
-                             Assert.Equal("No notes for this game.", window.NotesText.Text)
+                             Dim paragraph As Paragraph = Assert.IsType(Of Paragraph)(window.NotesText.Document.Blocks.FirstBlock)
+                             Assert.Equal("No notes for this game.", New TextRange(paragraph.ContentStart, paragraph.ContentEnd).Text)
                              Assert.Equal("Browse the savegame backup directory", System.Windows.Automation.AutomationProperties.GetName(window.SaveBackupButton))
                              Assert.False(window.SaveBackupButton.IsEnabled)
                              Assert.False(window.SteamButton.IsEnabled)
@@ -158,7 +301,7 @@ Namespace PresentationTests
                              Dim launchSize As Size = window.LaunchButton.RenderSize
                              Dim folderSize As Size = window.GameFolderButton.RenderSize
                              Dim position As Point = window.LaunchButton.TranslatePoint(New Point(), layout)
-                             window.NotesText.Text = String.Join(Environment.NewLine, Enumerable.Repeat("Long notes content.", 1000))
+                             window.NotesText.SetNotes(String.Join(Environment.NewLine, Enumerable.Repeat("Long notes content.", 1000)))
                              For Each index As Integer In {1, 2, 0}
                                  window.ResourceTabs.SelectedIndex = index
                                  ArrangeContent(window)
@@ -209,6 +352,8 @@ Namespace PresentationTests
 
                              Assert.Null(window.TrainerToggle.ToolTip)
                              Assert.Null(window.XpadderToggle.ToolTip)
+                             Assert.True(window.NotesText.IsReadOnly)
+                             Assert.True(window.NotesText.IsDocumentEnabled)
                              Assert.True(window.NotesText.IsReadOnlyCaretVisible)
                              Assert.Equal(System.Windows.Input.Cursors.IBeam, window.NotesText.Cursor)
                              Assert.NotNull(window.NotesText.CaretBrush)

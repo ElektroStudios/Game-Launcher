@@ -1,6 +1,14 @@
 ﻿# Game Launcher Change Log 📋
 
-## v3.0.1 *(current source version)* 🆕
+## v3.0.2 *(current source version)* 🆕
+
+ -  Long game titles now scroll automatically when they do not fit. Click to pause or resume scrolling, drag to move the title manually, or double-click to return to the beginning.
+ -  HTTP and HTTPS links in Notes can now be opened in the default browser.
+ -  Triple-click a line in Notes to select it in full, including wrapped lines. Further consecutive clicks alternate between word and line selection.
+ -  Text selection in Notes remains visible when switching between tabs.
+ -  Removed the redundant tooltip from the game version label.
+
+## v3.0.1
 
  -  Improved text clarity in the WPF launcher and its tooltips with ClearType and display-optimized text formatting.
  -  Replaced the arrows beside Steam, GameFAQs and PCGamingWiki with external link icons.
