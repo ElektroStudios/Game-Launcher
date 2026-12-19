@@ -77,6 +77,10 @@
     <Compile Include="Presentation\NotesRichTextBox.vb" />
     <Compile Include="Presentation\ScrollingTitle.vb" />
     <Compile Include="Presentation\ThemeManager.vb" />
+    <Compile Include="Presentation\ThemedMessageBox.vb" />
+    <Compile Include="Presentation\ThirdParty\WpfMessageBox\MessageBoxLocalization.vb" />
+    <Compile Include="Presentation\ThirdParty\WpfMessageBox\ThemedMessageBoxWindow.xaml.vb" />
+    <EmbeddedResource Include="Presentation\ThirdParty\WpfMessageBox\LICENSE.txt" LogicalName="WpfMessageBox.LICENSE.txt" />
     <Compile Include="Program.vb" />
     <Compile Include="User Controls\DevFloatingPicture.vb" />
   </ItemGroup>

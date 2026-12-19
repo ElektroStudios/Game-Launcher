@@ -337,7 +337,7 @@ Namespace Presentation
         ''' <summary>Shows a recoverable action error.</summary>
         ''' <param name="error">The exception to display.</param>
         Private Sub ShowError([error] As Exception)
-            MessageBox.Show(Me, [error].Message, Title, MessageBoxButton.OK, MessageBoxImage.Error)
+            ThemedMessageBox.Show(Me, [error].Message, Title, MessageBoxButton.OK, MessageBoxImage.Error)
         End Sub
 
         ''' <summary>Executes a UI action with consistent error reporting.</summary>
@@ -375,11 +375,11 @@ Namespace Presentation
                 Dim detail As String = If(backup.Length > 0,
                     "A backup path is configured. The game may store this data inside its installation directory.",
                     "No backup path is configured either. Some games store configuration in the Windows Registry.")
-                MessageBox.Show(Me, $"The {description} directory is not specified in the INI file.{Environment.NewLine}{Environment.NewLine}{detail}", Title, MessageBoxButton.OK, MessageBoxImage.Information)
+                ThemedMessageBox.Show(Me, $"The {description} directory is not specified in the INI file.{Environment.NewLine}{Environment.NewLine}{detail}", Title, MessageBoxButton.OK, MessageBoxImage.Information)
                 Return
             End If
             If Not Directory.Exists(path) Then
-                If MessageBox.Show(Me, $"Directory not found: {path}{Environment.NewLine}{Environment.NewLine}Create this folder?", Title, MessageBoxButton.YesNo, MessageBoxImage.Question) <> MessageBoxResult.Yes Then Return
+                If ThemedMessageBox.Show(Me, $"Directory not found: {path}{Environment.NewLine}{Environment.NewLine}Create this folder?", Title, MessageBoxButton.YesNo, MessageBoxImage.Question) <> MessageBoxResult.Yes Then Return
                 Directory.CreateDirectory(path)
             End If
             OpenDirectory(path)

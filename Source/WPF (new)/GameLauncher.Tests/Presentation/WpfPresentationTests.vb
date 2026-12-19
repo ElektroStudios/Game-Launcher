@@ -412,6 +412,49 @@ Namespace PresentationTests
                      End Sub)
         End Sub
 
+        ''' <summary>Verifies the themed OK dialog has the correct default action and system icon.</summary>
+        <Fact, Trait("Category", "General")>
+        Public Sub MessageDialog_UsesStandardOkButton()
+            AssertEx.SkipUnlessWindows()
+            RunOnSta(Sub()
+                         Dim dialog As New ThemedMessageBoxWindow("Test message", "Test title", MessageBoxButton.OK, MessageBoxImage.Information)
+                         Try
+                             Assert.Equal("Test title", dialog.Title)
+                             Assert.Equal("Test message", dialog.TextBlockMessage.Text)
+                             Assert.Equal(Visibility.Visible, dialog.ButtonOk.Visibility)
+                             Assert.True(dialog.ButtonOk.IsDefault)
+                             Assert.True(dialog.ButtonOk.IsCancel)
+                             Assert.Equal(Visibility.Collapsed, dialog.ButtonYes.Visibility)
+                             Assert.Equal(Visibility.Collapsed, dialog.ButtonNo.Visibility)
+                             Assert.NotNull(dialog.ImageIcon.Source)
+                             Assert.Equal(MessageBoxResult.OK, dialog.Result)
+                             Assert.NotNull(dialog.Resources("MainBackground"))
+                             Assert.False(dialog.ShowInTaskbar)
+                         Finally
+                             dialog.Close()
+                         End Try
+                     End Sub)
+        End Sub
+
+        ''' <summary>Verifies Yes/No prompts cannot select Yes through implicit dismissal.</summary>
+        <Fact, Trait("Category", "General")>
+        Public Sub MessageDialog_UsesStandardYesNoButtons()
+            AssertEx.SkipUnlessWindows()
+            RunOnSta(Sub()
+                         Dim dialog As New ThemedMessageBoxWindow("Create folder?", "Test title", MessageBoxButton.YesNo, MessageBoxImage.Question)
+                         Try
+                             Assert.Equal(Visibility.Collapsed, dialog.ButtonOk.Visibility)
+                             Assert.Equal(Visibility.Visible, dialog.ButtonYes.Visibility)
+                             Assert.Equal(Visibility.Visible, dialog.ButtonNo.Visibility)
+                             Assert.True(dialog.ButtonYes.IsDefault)
+                             Assert.False(dialog.ButtonNo.IsCancel)
+                             Assert.Equal(MessageBoxResult.No, dialog.Result)
+                         Finally
+                             dialog.Close()
+                         End Try
+                     End Sub)
+        End Sub
+
         ''' <summary>Verifies only the Windows DWORD value zero selects dark mode.</summary>
         <Theory>
         <InlineData(0, True)>

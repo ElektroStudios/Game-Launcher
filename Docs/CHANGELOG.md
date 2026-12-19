@@ -1,6 +1,10 @@
 ﻿# Game Launcher Change Log 📋
 
-## v3.0.2 *(current source version)* 🆕
+## v3.0.3 *(current source version)* 🆕
+
+ -  In-app message boxes now follow the launcher's light or dark theme, including confirmation prompts and error messages.
+
+## v3.0.2
 
  -  Long game titles now scroll automatically when they do not fit. Click to pause or resume scrolling, drag to move the title manually, or double-click to return to the beginning.
  -  HTTP and HTTPS links in Notes can now be opened in the default browser.
