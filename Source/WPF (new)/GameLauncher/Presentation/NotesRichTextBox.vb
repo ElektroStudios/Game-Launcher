@@ -27,7 +27,7 @@ Namespace Presentation
         Inherits RichTextBox
 
         ''' <summary>Finds candidate HTTP and HTTPS addresses in plain text.</summary>
-        Private Shared ReadOnly webAddress As New Regex("(?<!\w)https?://[^\s<>""']+", RegexOptions.IgnoreCase Or RegexOptions.CultureInvariant)
+        Private Shared ReadOnly webAddress As New Regex("(?<!\w)https?://[^\s<>""']+", RegexOptions.IgnoreCase Or RegexOptions.CultureInvariant, TimeSpan.FromSeconds(30))
         ''' <summary>The unit of text selected by a custom mouse gesture.</summary>
         Private Enum SelectionUnit
             ''' <summary>A text insertion position.</summary>
@@ -60,7 +60,7 @@ Namespace Presentation
         Private wordStart As TextPointer
         Private wordEnd As TextPointer
         ''' <summary>Identifies word, punctuation and whitespace groups when a native word range is unavailable.</summary>
-        Private Shared ReadOnly wordGroups As New Regex("[\p{L}\p{M}\p{N}\p{Pc}]+|[^\s\p{L}\p{M}\p{N}\p{Pc}]+|\s+", RegexOptions.CultureInvariant)
+        Private Shared ReadOnly wordGroups As New Regex("[\p{L}\p{M}\p{N}\p{Pc}]+|[^\s\p{L}\p{M}\p{N}\p{Pc}]+|\s+", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(30))
 
         ''' <summary>Initializes a new instance of the <see cref="NotesRichTextBox"/> class.</summary>
         Public Sub New()

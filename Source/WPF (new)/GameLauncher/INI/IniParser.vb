@@ -54,7 +54,7 @@ Namespace IniFiles
         ''' <summary>
         ''' Matches any line break: CRLF, LF or CR.
         ''' </summary>
-        Private Shared ReadOnly LineBreakRegex As New Regex("\r\n|\n|\r", RegexOptions.Compiled)
+        Private Shared ReadOnly LineBreakRegex As New Regex("\r\n|\n|\r", RegexOptions.Compiled, TimeSpan.FromSeconds(30))
 
         ''' <summary>
         ''' The character that starts a comment line.

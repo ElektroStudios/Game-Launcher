@@ -46,7 +46,7 @@ Namespace Launcher
         ''' <summary>
         ''' Matches the "vbNewLine" placeholder (case-insensitive) used in the notes.
         ''' </summary>
-        Private Shared ReadOnly VbNewLineRegex As New Regex("vbnewline", RegexOptions.IgnoreCase Or RegexOptions.CultureInvariant)
+        Private Shared ReadOnly VbNewLineRegex As New Regex("vbnewline", RegexOptions.IgnoreCase Or RegexOptions.CultureInvariant, TimeSpan.FromSeconds(30))
 
 #End Region
 
