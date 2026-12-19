@@ -167,6 +167,94 @@ Namespace PresentationTests
                      End Sub)
         End Sub
 
+        ''' <summary>Checks that triple-click selection extends and contracts by whole lines in both directions.</summary>
+        <Fact, Trait("Category", "General")>
+        Public Sub Notes_TripleClickDragSelectsWholeLinesFromAnchor()
+            AssertEx.SkipUnlessWindows()
+            RunOnSta(Sub()
+                         Dim text As String = "First line" & Environment.NewLine & "Second line" & Environment.NewLine & "Third line"
+                         Dim window As New MainWindow(New LauncherSettings() With {.Title = "Test game", .Notes = text})
+                         Try
+                             window.ResourceTabs.SelectedIndex = 2
+                             ArrangeContent(window)
+                             Dim notes As NotesRichTextBox = window.NotesText
+                             Dim paragraph As Paragraph = Assert.IsType(Of Paragraph)(notes.Document.Blocks.FirstBlock)
+                             Dim runs As Run() = paragraph.Inlines.OfType(Of Run)().ToArray()
+                             Dim first As TextPointer = runs(0).ContentStart.GetPositionAtOffset(2)
+                             Dim middle As TextPointer = runs(1).ContentStart.GetPositionAtOffset(2)
+                             Dim last As TextPointer = runs(2).ContentStart.GetPositionAtOffset(2)
+                             notes.Selection.Select(runs(1).ContentStart, runs(1).ContentStart.GetPositionAtOffset(6))
+                             Assert.True(notes.SelectConsecutiveClickAt(middle, 3))
+                             Assert.Equal("Second line", notes.Selection.Text.TrimEnd(ControlChars.Cr, ControlChars.Lf))
+
+                             notes.ExtendSelectionTo(last)
+                             Assert.Equal("Second line" & Environment.NewLine & "Third line", notes.Selection.Text.TrimEnd(ControlChars.Cr, ControlChars.Lf))
+                             notes.ExtendSelectionTo(middle)
+                             Assert.Equal("Second line", notes.Selection.Text.TrimEnd(ControlChars.Cr, ControlChars.Lf))
+                             notes.ExtendSelectionTo(first)
+                             Assert.Equal("First line" & Environment.NewLine & "Second line", notes.Selection.Text.TrimEnd(ControlChars.Cr, ControlChars.Lf))
+                             notes.ExtendSelectionTo(last)
+                             Assert.Equal("Second line" & Environment.NewLine & "Third line", notes.Selection.Text.TrimEnd(ControlChars.Cr, ControlChars.Lf))
+                         Finally
+                             window.Close()
+                         End Try
+                     End Sub)
+        End Sub
+
+        ''' <summary>Checks that dragging a wrapped line selects visual lines instead of the entire paragraph.</summary>
+        <Fact, Trait("Category", "General")>
+        Public Sub Notes_TripleClickDragIncludesWrappedVisualLines()
+            AssertEx.SkipUnlessWindows()
+            RunOnSta(Sub()
+                         Dim text As String = String.Concat(Enumerable.Repeat("A long note with words to wrap. ", 12))
+                         Dim window As New MainWindow(New LauncherSettings() With {.Title = "Test game", .Notes = text})
+                         Try
+                             window.ResourceTabs.SelectedIndex = 2
+                             ArrangeContent(window)
+                             Dim notes As NotesRichTextBox = window.NotesText
+                             Dim paragraph As Paragraph = Assert.IsType(Of Paragraph)(notes.Document.Blocks.FirstBlock)
+                             Dim run As Run = Assert.IsType(Of Run)(paragraph.Inlines.FirstInline)
+                             Dim first As TextPointer = run.ContentStart.GetPositionAtOffset(2)
+                             Dim start As TextPointer = first.GetLineStartPosition(0)
+                             Dim second As TextPointer = start.GetLineStartPosition(1)
+                             Assert.NotNull(second)
+                             Dim third As TextPointer = second.GetLineStartPosition(1)
+                             Assert.NotNull(third)
+                             Assert.True(notes.SelectLineAt(first))
+                             Assert.Equal(New TextRange(start, second).Text, notes.Selection.Text)
+                             notes.ExtendSelectionTo(second.GetPositionAtOffset(2))
+                             Assert.Equal(New TextRange(start, third).Text, notes.Selection.Text)
+                             notes.ExtendSelectionTo(first)
+                             Assert.Equal(New TextRange(start, second).Text, notes.Selection.Text)
+                         Finally
+                             window.Close()
+                         End Try
+                     End Sub)
+        End Sub
+
+        ''' <summary>Checks that the first visit to Notes does not enable its caret, regardless of tab order.</summary>
+        <Theory, InlineData(False), InlineData(True)>
+        Public Sub Notes_InitialTabVisitDoesNotEnableCaret(visitToolsFirst As Boolean)
+            AssertEx.SkipUnlessWindows()
+            RunOnSta(Sub()
+                         Dim window As New MainWindow(New LauncherSettings() With {.Title = "Test game", .Notes = "First line"})
+                         Try
+                             ArrangeContent(window)
+                             Assert.False(window.NotesText.IsReadOnlyCaretVisible)
+                             If visitToolsFirst Then
+                                 window.ResourceTabs.SelectedIndex = 1
+                                 ArrangeContent(window)
+                             End If
+                             window.ResourceTabs.SelectedIndex = 2
+                             ArrangeContent(window)
+                             Assert.False(window.NotesText.IsReadOnlyCaretVisible)
+                             Assert.True(window.NotesText.IsInactiveSelectionHighlightEnabled)
+                         Finally
+                             window.Close()
+                         End Try
+                     End Sub)
+        End Sub
+
         ''' <summary>Checks that successive clicks remain in one sequence even after the initial double-click time has elapsed.</summary>
         <Fact, Trait("Category", "General")>
         Public Sub Notes_ClickSequenceUsesRollingTiming()
@@ -204,6 +292,7 @@ Namespace PresentationTests
                              window.ResourceTabs.SelectedIndex = 2
                              ArrangeContent(window)
                              Assert.Equal("First", window.NotesText.Selection.Text)
+                             Assert.False(window.NotesText.IsReadOnlyCaretVisible)
                          Finally
                              window.Close()
                          End Try
@@ -327,7 +416,7 @@ Namespace PresentationTests
 
         ''' <summary>Checks descriptive tooltips for absent paths and readable, selectable notes.</summary>
         <Fact>
-        Public Sub Actions_HaveDescriptions_AndNotesHaveACaret()
+        Public Sub Actions_HaveDescriptions_AndNotesHideTheInitialCaret()
             AssertEx.SkipUnlessWindows()
 
             RunOnSta(Sub()
@@ -354,7 +443,7 @@ Namespace PresentationTests
                              Assert.Null(window.XpadderToggle.ToolTip)
                              Assert.True(window.NotesText.IsReadOnly)
                              Assert.True(window.NotesText.IsDocumentEnabled)
-                             Assert.True(window.NotesText.IsReadOnlyCaretVisible)
+                             Assert.False(window.NotesText.IsReadOnlyCaretVisible)
                              Assert.Equal(System.Windows.Input.Cursors.IBeam, window.NotesText.Cursor)
                              Assert.NotNull(window.NotesText.CaretBrush)
 

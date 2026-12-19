@@ -79,7 +79,7 @@
                 </StackPanel>
               </Grid></Border>
             </StackPanel></TabItem>
-            <TabItem Header="Notes"><local:NotesRichTextBox x:Name="NotesText" IsReadOnly="True" IsReadOnlyCaretVisible="True" Cursor="IBeam" CaretBrush="{DynamicResource PrimaryText}" SelectionBrush="{DynamicResource Accent}" SelectionOpacity="0.45" Hyperlink.RequestNavigate="NotesLink_RequestNavigate"
+            <TabItem Header="Notes"><local:NotesRichTextBox x:Name="NotesText" IsReadOnly="True" IsReadOnlyCaretVisible="False" Cursor="IBeam" CaretBrush="{DynamicResource PrimaryText}" SelectionBrush="{DynamicResource Accent}" SelectionOpacity="0.45" Hyperlink.RequestNavigate="NotesLink_RequestNavigate"
                 Background="Transparent" Foreground="{DynamicResource SecondaryText}" BorderThickness="0" Padding="0,10"
                 VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" FocusVisualStyle="{x:Null}">
               <local:NotesRichTextBox.Template><ControlTemplate TargetType="local:NotesRichTextBox">

@@ -1,16 +1,13 @@
 ﻿# Game Launcher Change Log 📋
 
-## v3.0.3 *(current source version)* 🆕
-
- -  In-app message boxes now follow the launcher's light or dark theme, including confirmation prompts and error messages.
-
-## v3.0.2
+## v3.0.2 *(current source version)* 🆕
 
  -  Long game titles now scroll automatically when they do not fit. Click to pause or resume scrolling, drag to move the title manually, or double-click to return to the beginning.
  -  HTTP and HTTPS links in Notes can now be opened in the default browser.
- -  Triple-click a line in Notes to select it in full, including wrapped lines. Further consecutive clicks alternate between word and line selection.
- -  Text selection in Notes remains visible when switching between tabs.
+ -  Triple-click and drag in Notes to select complete visual lines, including wrapped lines. Further consecutive clicks alternate between word and line selection.
+ -  Text selection in Notes remains visible when switching between tabs, and the caret stays hidden until the notes are clicked.
  -  Removed the redundant tooltip from the game version label.
+ -  In-app message boxes now follow the launcher's light or dark theme, including confirmation prompts and error messages.
 
 ## v3.0.1
 
