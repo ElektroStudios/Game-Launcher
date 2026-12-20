@@ -354,20 +354,30 @@ Namespace Presentation
             End Try
         End Sub
 
-        ''' <summary>Opens a configured directory in Explorer.</summary>
+        ''' <summary>Opens a configured directory using the Windows Shell.</summary>
         ''' <param name="path">The directory path.</param>
         Private Shared Sub OpenDirectory(path As String)
             If Not Directory.Exists(path) Then Throw New DirectoryNotFoundException($"Directory not found: {path}")
-            Using process As Process = Process.Start(New ProcessStartInfo("explorer.exe", $"""{path}""") With {.UseShellExecute = True})
-            End Using
+            Dim result As IntPtr = NativeMethods.ShellExecuteW(IntPtr.Zero, "open", path, Nothing, Nothing, 1)
+            If result.ToInt64() <= 32L Then Throw New InvalidOperationException($"The Windows Shell could not open '{path}'. ShellExecute error: {result.ToInt64()}.")
         End Sub
 
-        ''' <summary>Selects an executable or profile in Explorer.</summary>
+        ''' <summary>Selects an executable or profile using the Windows Shell.</summary>
         ''' <param name="path">The file path.</param>
         Private Shared Sub SelectFile(path As String)
             If Not File.Exists(path) Then Throw New FileNotFoundException($"File not found: {path}", path)
-            Using process As Process = Process.Start(New ProcessStartInfo("explorer.exe", $"/select,""{path}""") With {.UseShellExecute = True})
-            End Using
+
+            Dim itemIdList As IntPtr = IntPtr.Zero
+            Dim attributes As UInteger = 0UI
+            Try
+                Dim result As Integer = NativeMethods.SHParseDisplayName(path, IntPtr.Zero, itemIdList, 0UI, attributes)
+                If result < 0 Then Marshal.ThrowExceptionForHR(result)
+
+                result = NativeMethods.SHOpenFolderAndSelectItems(itemIdList, 0UI, IntPtr.Zero, 0UI)
+                If result < 0 Then Marshal.ThrowExceptionForHR(result)
+            Finally
+                If itemIdList <> IntPtr.Zero Then Marshal.FreeCoTaskMem(itemIdList)
+            End Try
         End Sub
 
         ''' <summary>Opens a live data folder, preserving the original optional-folder explanations and creation prompt.</summary>

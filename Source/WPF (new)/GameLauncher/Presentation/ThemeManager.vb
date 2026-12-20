@@ -1,4 +1,4 @@
-Option Strict On
+﻿Option Strict On
 Option Explicit On
 Option Infer Off
 
@@ -13,16 +13,6 @@ Namespace Presentation
         ''' <summary>Prevents instantiation.</summary>
         Private Sub New()
         End Sub
-
-        ''' <summary>Changes a native window attribute.</summary>
-        ''' <param name="windowHandle">The native window handle.</param>
-        ''' <param name="attribute">The DWM attribute identifier.</param>
-        ''' <param name="value">The integer attribute value.</param>
-        ''' <param name="size">The value size in bytes.</param>
-        ''' <returns>An HRESULT describing success or failure.</returns>
-        <DllImport("dwmapi.dll", PreserveSig:=True)>
-        Private Shared Function DwmSetWindowAttribute(windowHandle As IntPtr, attribute As Integer, ByRef value As Integer, size As Integer) As Integer
-        End Function
 
         ''' <summary>Maps the Windows application-theme value to a dark-theme preference.</summary>
         ''' <param name="appsUseLightTheme">The registry value, or Nothing if unavailable.</param>
@@ -73,11 +63,11 @@ Namespace Presentation
             Dim handle As IntPtr = New WindowInteropHelper(window).Handle
             If handle = IntPtr.Zero Then Return
             Dim value As Integer = If(dark, 1, 0)
-            Dim result As Integer = DwmSetWindowAttribute(handle, 20, value, Marshal.SizeOf(GetType(Integer)))
-            If result < 0 Then DwmSetWindowAttribute(handle, 19, value, Marshal.SizeOf(GetType(Integer)))
+            Dim result As Integer = NativeMethods.DwmSetWindowAttribute(handle, 20, value, Marshal.SizeOf(GetType(Integer)))
+            If result < 0 Then NativeMethods.DwmSetWindowAttribute(handle, 19, value, Marshal.SizeOf(GetType(Integer)))
             ' Unsupported attributes fail harmlessly on Windows 10; Windows 11 owns rounding.
             Dim cornerPreference As Integer = 2
-            DwmSetWindowAttribute(handle, 33, cornerPreference, Marshal.SizeOf(GetType(Integer)))
+            NativeMethods.DwmSetWindowAttribute(handle, 33, cornerPreference, Marshal.SizeOf(GetType(Integer)))
         End Sub
     End Class
 End Namespace

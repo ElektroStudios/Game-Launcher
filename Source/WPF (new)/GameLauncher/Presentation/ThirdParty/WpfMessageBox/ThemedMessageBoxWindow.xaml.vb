@@ -1,10 +1,9 @@
-Option Strict On
+﻿Option Strict On
 Option Explicit On
 Option Infer Off
 
 Imports System.ComponentModel
 Imports System.Media
-Imports System.Runtime.InteropServices
 Imports System.Windows
 Imports System.Windows.Controls
 Imports System.Windows.Input
@@ -21,18 +20,6 @@ Namespace Presentation
         Private ReadOnly buttonSet As MessageBoxButton
         Private ReadOnly messageImage As MessageBoxImage
         Private selectedResult As MessageBoxResult = MessageBoxResult.None
-
-        <DllImport("user32.dll", ExactSpelling:=True)>
-        Private Shared Function GetSystemMenu(windowHandle As IntPtr, <MarshalAs(UnmanagedType.Bool)> revert As Boolean) As IntPtr
-        End Function
-
-        <DllImport("user32.dll", ExactSpelling:=True)>
-        Private Shared Function EnableMenuItem(menuHandle As IntPtr, item As UInteger, flags As UInteger) As UInteger
-        End Function
-
-        <DllImport("user32.dll", ExactSpelling:=True)>
-        Private Shared Function DrawMenuBar(windowHandle As IntPtr) As Integer
-        End Function
 
         ''' <summary>Creates the message box for the button sets currently used by Game Launcher.</summary>
         ''' <param name="message">The message text.</param>
@@ -119,10 +106,10 @@ Namespace Presentation
             ThemeManager.Apply(Me)
             If buttonSet = MessageBoxButton.YesNo Then
                 Dim handle As IntPtr = New WindowInteropHelper(Me).Handle
-                Dim menu As IntPtr = GetSystemMenu(handle, False)
+                Dim menu As IntPtr = NativeMethods.GetSystemMenu(handle, False)
                 If menu <> IntPtr.Zero Then
-                    EnableMenuItem(menu, SystemCloseCommand, GrayedMenuItem)
-                    DrawMenuBar(handle)
+                    NativeMethods.EnableMenuItem(menu, SystemCloseCommand, GrayedMenuItem)
+                    NativeMethods.DrawMenuBar(handle)
                 End If
             End If
         End Sub

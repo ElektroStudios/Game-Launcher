@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net48</TargetFramework>
     <UseWPF>true</UseWPF>
@@ -74,6 +74,7 @@
     <Compile Include="Launcher\ToolSelection.vb" />
     <Compile Include="My Project\AssemblyInfo.vb" />
     <Compile Include="Presentation\MainWindow.xaml.vb" />
+    <Compile Include="Presentation\NativeMethods.vb" />
     <Compile Include="Presentation\NotesRichTextBox.vb" />
     <Compile Include="Presentation\ScrollingTitle.vb" />
     <Compile Include="Presentation\ThemeManager.vb" />
