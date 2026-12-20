@@ -43,19 +43,42 @@ Namespace LauncherTests
 
 #End Region
 
-#Region " Regression: Shipped GameLauncher.ini "
+#Region " Regression: Empty Values And Relative Paths "
+
+        ''' <summary>
+        ''' An independent INI fixture with explicit empty values and relative paths.
+        ''' </summary>
+        Private Const RegressionIni As String =
+            "[GAME]" & vbCrLf &
+            "Title=Regression Test Game" & vbCrLf &
+            "Portrait=.\Cover.jpg" & vbCrLf &
+            "GameExec=.\Game\test.exe" & vbCrLf &
+            "Version =" & vbCrLf &
+            "Notes   =" & vbCrLf &
+            "[URLS]" & vbCrLf &
+            "SteamUrl       =" & vbCrLf &
+            "GamefaqsUrl    =" & vbCrLf &
+            "PCGamingWikiUrl=" & vbCrLf &
+            "[CONFIG]" & vbCrLf &
+            "GameConfigDir      =" & vbCrLf &
+            "GameConfigBackupDir=.\Config" & vbCrLf &
+            "[SAVEGAME]" & vbCrLf &
+            "GameSaveDir      =" & vbCrLf &
+            "GameSaveBackupDir=.\Savegame" & vbCrLf &
+            "[CHEATS]" & vbCrLf &
+            "TrainerExec     =" & vbCrLf &
+            "TrainerExecDelay=" & vbCrLf &
+            "[XPADDER]" & vbCrLf &
+            "XpadderExec   =" & vbCrLf &
+            "XpadderProfile="
 
         <Fact>
-        Public Sub Read_ShippedTemplate_WithManyEmptyValues_DoesNotThrow()
+        Public Sub Read_ExplicitEmptyValues_AreHandledCorrectly()
 
-            ' This is the scenario of the reported bug: every empty value of the shipped template
-            ' ("Version =", "Notes   =", "SteamUrl       =", ...) threw a first-chance NullReferenceException,
-            ' which broke into the debugger on every run.
-            Dim content As String = File.ReadAllText(SolutionFiles.GetProjectFile(LauncherSettingsReader.IniFileName), Encoding.Default)
+            ' Regression: explicitly empty values previously caused NullReferenceException.
+            Dim settings As LauncherSettings = ReadSettings(RegressionIni)
 
-            Dim settings As LauncherSettings = ReadSettings(content)
-
-            Assert.Equal("Title Example", settings.Title)
+            Assert.Equal("Regression Test Game", settings.Title)
             Assert.NotEqual(String.Empty, settings.GameExecutablePath)
             Assert.NotEqual(String.Empty, settings.PortraitPath)
             Assert.Equal(String.Empty, settings.Version)
@@ -75,12 +98,10 @@ Namespace LauncherTests
         End Sub
 
         <Fact>
-        Public Sub Read_ShippedTemplate_RelativePathsAreResolvedAgainstTheBaseDirectory()
+        Public Sub Read_RelativePaths_AreResolvedAgainstTheBaseDirectory()
 
             AssertEx.SkipUnlessWindows()
-            Dim content As String = File.ReadAllText(SolutionFiles.GetProjectFile(LauncherSettingsReader.IniFileName), Encoding.Default)
-
-            Dim settings As LauncherSettings = ReadSettings(content)
+            Dim settings As LauncherSettings = ReadSettings(RegressionIni)
 
             Assert.Equal(Path.Combine(BaseDirectory, "Game", "test.exe"), settings.GameExecutablePath)
             Assert.Equal(Path.Combine(BaseDirectory, "Cover.jpg"), settings.PortraitPath)
@@ -90,11 +111,17 @@ Namespace LauncherTests
         End Sub
 
         <Fact>
-        Public Sub Read_ShippedTemplate_ThroughIniFile_DoesNotThrow()
+        Public Sub Read_IniFileWithEmptyValues_DoesNotThrow()
 
-            Using ini As New IniFile(SolutionFiles.GetProjectFile(LauncherSettingsReader.IniFileName), Encoding.Default, FileAccess.Read)
-                Dim settings As LauncherSettings = LauncherSettingsReader.Read(ini.Sections, BaseDirectory)
-                Assert.Equal("Title Example", settings.Title)
+            Using temp As New TempDirectory()
+                Dim iniPath As String = temp.WriteFile("test.ini", RegressionIni, Encoding.UTF8)
+
+                Using ini As New IniFile(iniPath, Encoding.UTF8, FileAccess.Read)
+                    Dim settings As LauncherSettings = LauncherSettingsReader.Read(ini.Sections, BaseDirectory)
+                    Assert.Equal("Regression Test Game", settings.Title)
+                    Assert.Equal(String.Empty, settings.Notes)
+                    Assert.Equal(LauncherSettingsReader.DefaultTrainerDelay, settings.TrainerDelay)
+                End Using
             End Using
 
         End Sub
